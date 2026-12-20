@@ -1,0 +1,67 @@
+{
+  "chapters" : [
+    {
+      "verses" : [
+        {
+          "original" : [
+            {
+              "notes" : "preposition",
+              "word" : "In"
+            },
+            {
+              "notes" : "ablative, 'beginning'",
+              "word" : "principio"
+            },
+            {
+              "notes" : "perfect of creare",
+              "word" : "creavit"
+            },
+            {
+              "notes" : "nominative, 'God'",
+              "word" : "Deus"
+            }
+          ],
+          "translation" : "In the beginning God created"
+        },
+        {
+          "original" : [
+            {
+              "notes" : "nominative",
+              "word" : "Terra"
+            },
+            {
+              "notes" : "particle, 'but'",
+              "word" : "autem"
+            },
+            {
+              "notes" : "imperfect of esse",
+              "word" : "erat"
+            },
+            {
+              "notes" : "empty",
+              "word" : "inanis"
+            }
+          ],
+          "translation" : "And the earth was void"
+        }
+      ]
+    },
+    {
+      "verses" : [
+        {
+          "original" : [
+            {
+              "notes" : "subjunctive of fieri",
+              "word" : "Fiat"
+            },
+            {
+              "notes" : "light",
+              "word" : "lux"
+            }
+          ],
+          "translation" : "Let there be light"
+        }
+      ]
+    }
+  ]
+}
