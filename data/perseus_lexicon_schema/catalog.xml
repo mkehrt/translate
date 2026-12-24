@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="public">
+  <public publicId="-//TEI P4//DTD Main DTD Driver File//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/tei2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/tei2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/tei2.dtd"/>
+  <public publicId="-//Perseus P4//DTD Perseus Dictionaries//EN" uri="www.perseus.tufts.edu/DTD/1.0/PersDict.dtd"/>
+  <system systemId="http://www.perseus.tufts.edu/DTD/1.0/PersDict.dtd" uri="www.perseus.tufts.edu/DTD/1.0/PersDict.dtd"/>
+  <public publicId="-//TEI P4//ENTITIES Generic Identifiers//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teigis2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teigis2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teigis2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES TEI Keywords//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teikey2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teikey2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teikey2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES TEI ElementClasses//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiclas2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teiclas2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiclas2.ent"/>
+  <public publicId="-//TEI P4//ELEMENTS TEI Header//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teihdr2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teihdr2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teihdr2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Core Elements//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teicore2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teicore2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teicore2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Prose//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teipros2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teipros2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teipros2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Verse//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teivers2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teivers2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teivers2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Drama 2001-12//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidram2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teidram2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidram2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Transcriptions of Speech//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teispok2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teispok2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teispok2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Print Dictionaries//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidict2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teidict2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidict2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Terminological Data//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiterm2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teiterm2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiterm2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS General Base Element Set//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teigen2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teigen2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teigen2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Base Element Set for Mixed Text Types//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teimix2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teimix2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teimix2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Linking, Segmentation, and Alignment//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teilink2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teilink2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teilink2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Simple Analysis//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiana2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teiana2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiana2.dtd"/>
+  <public publicId="-//TEI P4//DTD Auxiliary Document Type:  Feature System Declaration//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifs2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teifs2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifs2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Certainty and Responsibility//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teicert2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teicert2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teicert2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Transcription of Primary Sources//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitran2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teitran2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitran2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Text-Critical Apparatus//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitc2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teitc2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitc2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Names and Dates//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teind2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teind2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teind2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Graphs, Networks, and Trees//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teinet2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teinet2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teinet2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Tables, Formulae, and Graphics//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifig2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teifig2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifig2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Additional Element Set for Language Corpora//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teicorp2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teicorp2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teicorp2.dtd"/>
+  <public publicId="-//Perseus P4//DTD Perseus TEI Common Declarations//EN" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiCommon.dtd"/>
+  <system systemId="http://www.perseus.tufts.edu/DTD/1.0/PersTeiCommon.dtd" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiCommon.dtd"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Verse//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teivers2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teivers2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teivers2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Drama//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidram2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teidram2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidram2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Transcriptions of Speech//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teispok2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teispok2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teispok2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Print Dictionaries//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidict2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teidict2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teidict2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Terminological Data//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiterm2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teiterm2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiterm2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Linking, Segmentation, and Alignment//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teilink2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teilink2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teilink2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Simple Analysis//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiana2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teiana2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiana2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Transcription of Primary Sources//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitran2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teitran2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitran2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Critical Apparatus//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitc2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teitc2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teitc2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Element Classes for Names and Dates//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teind2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teind2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teind2.ent"/>
+  <public publicId="-//TEI P4//ENTITIES Formulae Notations and Contents//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifig2.ent"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teifig2.ent" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifig2.ent"/>
+  <public publicId="-//TEI P4//ELEMENTS Default Text Structure//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teistr2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teistr2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teistr2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Terminological Databases (Nested)//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teite2n.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teite2n.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teite2n.dtd"/>
+  <public publicId="-//Perseus P4//ENTITIES Perseus Character Entities//EN//XML" uri="www.perseus.tufts.edu/DTD/1.0/PersXML.ent"/>
+  <system systemId="http://www.perseus.tufts.edu/DTD/1.0/PersXML.ent" uri="www.perseus.tufts.edu/DTD/1.0/PersXML.ent"/>
+  <public publicId="ISO 8879:1986//ENTITIES Added Latin 1//EN//XML" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-lat1.ent"/>
+  <system systemId="http://www.oasis-open.org/docbook/xmlcharent/0.3/iso-lat1.ent" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-lat1.ent"/>
+  <public publicId="ISO 8879:1986//ENTITIES Added Latin 2//EN//XML" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-lat2.ent"/>
+  <system systemId="http://www.oasis-open.org/docbook/xmlcharent/0.3/iso-lat2.ent" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-lat2.ent"/>
+  <public publicId="ISO 8879:1986//ENTITIES Numeric and Special Graphic//EN//XML" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-num.ent"/>
+  <system systemId="http://www.oasis-open.org/docbook/xmlcharent/0.3/iso-num.ent" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-num.ent"/>
+  <public publicId="ISO 8879:1986//ENTITIES Publishing//EN//XML" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-pub.ent"/>
+  <system systemId="http://www.oasis-open.org/docbook/xmlcharent/0.3/iso-pub.ent" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-pub.ent"/>
+  <public publicId="ISO 8879:1986//ENTITIES General Technical//EN//XML" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-tech.ent"/>
+  <system systemId="http://www.oasis-open.org/docbook/xmlcharent/0.3/iso-tech.ent" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-tech.ent"/>
+  <public publicId="ISO 8879:1986//ENTITIES Diacritical Marks//EN//XML" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-dia.ent"/>
+  <system systemId="http://www.oasis-open.org/docbook/xmlcharent/0.3/iso-dia.ent" uri="www.oasis-open.org/docbook/xmlcharent/0.3/iso-dia.ent"/>
+  <public publicId="-//Perseus P4//DTD Perseus TEI header//EN" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiHead.dtd"/>
+  <system systemId="http://www.perseus.tufts.edu/DTD/1.0/PersTeiHead.dtd" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiHead.dtd"/>
+  <public publicId="-//Perseus P4//ENTITIES Perseus TEI extensions//EN" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiExt.ent"/>
+  <system systemId="http://www.perseus.tufts.edu/DTD/1.0/PersTeiExt.ent" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiExt.ent"/>
+  <public publicId="-//Perseus P4//DTD Perseus TEI extensions//EN" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiExt.dtd"/>
+  <system systemId="http://www.perseus.tufts.edu/DTD/1.0/PersTeiExt.dtd" uri="www.perseus.tufts.edu/DTD/1.0/PersTeiExt.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Front Matter//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifron2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teifron2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teifron2.dtd"/>
+  <public publicId="-//TEI P4//ELEMENTS Back Matter//EN" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiback2.dtd"/>
+  <system systemId="http://www.tei-c.org/Vault/P4/xml/schema/dtd/teiback2.dtd" uri="www.tei-c.org/Vault/P4/xml/schema/dtd/teiback2.dtd"/>
+</catalog>
