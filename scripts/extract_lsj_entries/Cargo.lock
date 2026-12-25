@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "extract_lexemes"
+name = "extract_lsj_entries"
 version = "0.1.0"
 dependencies = [
  "quick-xml",
