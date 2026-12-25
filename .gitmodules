@@ -1,0 +1,6 @@
+[submodule "data/sblgnt"]
+	path = data/sblgnt
+	url = git@github.com:morphgnt/sblgnt.git
+[submodule "data/lexica"]
+	path = data/lexica
+	url = git@github.com:PerseusDL/lexica.git
