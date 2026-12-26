@@ -1,29 +1,25 @@
-//! A short form of an entry: the English glosses of its main senses.
+//! A short form of an entry: one English gloss per top-level sense.
 //!
 //! LSJ senses are flat; `level` gives the outline: 1 for A, B, ...; 2 for
 //! I, II, ...; 3 for 1, 2, ...; 4 for a, b, ... (0 for a few unnumbered
 //! headings, treated as level 1 here). A sense's subsenses are the senses
-//! after it up to the next one at its level or shallower. A run of senses
-//! splits into parts the same way: its first sense and that sense's
-//! subsenses, then the next sense and its subsenses, and so on; the first
-//! senses of the parts are the run's children. The outline isn't always
-//! regular (ga/r has I and II, then B and C, with no A), so the children of
-//! a run need not all be at one level.
+//! after it up to the next one at its level or shallower.
 //!
-//! A sense's own glosses are the texts of the `<tr>` elements in its own
-//! body (not its subsenses'), without duplicates and trailing punctuation.
-//! Starting from the children of the entry's whole run of senses, each
-//! sense gives:
-//!   - its own glosses, as one list, if it has any;
-//!   - then, for each child that is at level 2 or shallower (I, II, ...),
-//!     or for every child if the sense has no glosses of its own, what that
-//!     child gives, by the same rule.
+//! The top-level senses are found by walking the senses in order, taking a
+//! sense and skipping its subsenses. Usually that gives A, B, ...; an entry
+//! without lettered senses gives its Roman numerals (lo/gos: I to X), and
+//! an irregular outline gives what is at the top (ga/r: I, II, B, C). The
+//! next level down is found the same way within each sense's subsenses
+//! (for ko/smos, whose only top-level sense is A: 2, 3, 4, II, III, ...).
 //!
-//! So `ko/smos` gives its A ("order"; A doubles as I) and then II, III, IV,
-//! V; `a)gapa/w`, whose A is only principal parts, gives I, II, III; and
-//! numbered subsenses (1, 2, a, b) are only used when the sense above them
-//! has no glosses. An entry without senses gives the glosses of its whole
-//! body.
+//! Each sense gives its first gloss: the text of the first `<tr>` element
+//! in its own body, not its subsenses', without trailing punctuation. The
+//! summary is the first glosses of the top-level senses. If none of them
+//! has a gloss (the entry's A is only a heading or principal parts, as in
+//! a)gapa/w), it is the first glosses of the next level down, and so on.
+//! Below the first level with a gloss, nothing is used, since the full
+//! entry is at `url`. An entry without senses gives the first gloss of its
+//! body. Repeated glosses are dropped.
 
 use serde::Serialize;
 
@@ -35,8 +31,9 @@ pub struct Summary<'a> {
     /// The entry's page on the Perseus website. Not checked: Perseus lacks
     /// pages for some keys.
     pub url: String,
-    /// One list of glosses per main sense, in entry order.
-    pub glosses: Vec<Vec<String>>,
+    /// The first gloss of each top-level sense, in entry order, without
+    /// duplicates.
+    pub glosses: Vec<String>,
 }
 
 pub fn summarize(entry: &Entry) -> Summary<'_> {
@@ -50,19 +47,34 @@ pub fn summarize(entry: &Entry) -> Summary<'_> {
         .collect();
     let levels: Vec<u8> = senses.iter().map(|s| s.level.max(1)).collect();
 
-    let mut groups = Vec::new();
-    if senses.is_empty() {
-        groups.push(glosses(&entry.body));
+    let firsts: Vec<String> = if senses.is_empty() {
+        first_gloss(&entry.body).into_iter().collect()
     } else {
-        for root in children(&levels, 0, senses.len()) {
-            emit(&senses, &levels, root, &mut groups);
+        let mut level = parts(&levels, 0, levels.len());
+        loop {
+            let firsts: Vec<String> = level
+                .iter()
+                .filter_map(|&i| first_gloss(&senses[i].body))
+                .collect();
+            if !firsts.is_empty() || level.is_empty() {
+                break firsts;
+            }
+            level = level
+                .iter()
+                .flat_map(|&i| parts(&levels, i + 1, subsenses_end(&levels, i)))
+                .collect();
+        }
+    };
+    let mut glosses = Vec::new();
+    for gloss in firsts {
+        if !glosses.contains(&gloss) {
+            glosses.push(gloss);
         }
     }
-    groups.retain(|g| !g.is_empty());
     Summary {
         key: &entry.key,
         url: perseus_url(&entry.key),
-        glosses: groups,
+        glosses,
     }
 }
 
@@ -87,8 +99,9 @@ fn subsenses_end(levels: &[u8], i: usize) -> usize {
         .unwrap_or(levels.len())
 }
 
-/// The children of the run of senses `start..end`; see the module docs.
-fn children(levels: &[u8], start: usize, end: usize) -> Vec<usize> {
+/// The highest senses in `start..end`: take a sense, skip its subsenses,
+/// repeat. For the whole entry these are the top-level senses.
+fn parts(levels: &[u8], start: usize, end: usize) -> Vec<usize> {
     let mut out = Vec::new();
     let mut i = start;
     while i < end {
@@ -98,28 +111,11 @@ fn children(levels: &[u8], start: usize, end: usize) -> Vec<usize> {
     out
 }
 
-/// Adds the glosses of sense `i` and, by the rule in the module docs, of
-/// its children.
-fn emit(senses: &[&Sense], levels: &[u8], i: usize, out: &mut Vec<Vec<String>>) {
-    let own = glosses(&senses[i].body);
-    let has_own = !own.is_empty();
-    if has_own {
-        out.push(own);
-    }
-    for child in children(levels, i + 1, subsenses_end(levels, i)) {
-        if !has_own || levels[child] <= 2 {
-            emit(senses, levels, child, out);
-        }
-    }
-}
-
-/// The texts of the `<tr>` elements in `nodes`, without duplicates.
-fn glosses(nodes: &[Node]) -> Vec<String> {
+/// The text of the first `<tr>` element in `nodes`, outside nested senses.
+fn first_gloss(nodes: &[Node]) -> Option<String> {
     let mut out = Vec::new();
     collect_glosses(nodes, &mut out);
-    let mut seen = std::collections::HashSet::new();
-    out.retain(|g| seen.insert(g.clone()));
-    out
+    out.into_iter().next()
 }
 
 fn collect_glosses(nodes: &[Node], out: &mut Vec<String>) {
@@ -264,14 +260,17 @@ mod tests {
     }
 
     #[test]
-    fn splits_into_children() {
+    fn finds_parts() {
         // ko/smos: A, 2, 3, II, 2, III
         let l = [1, 3, 3, 2, 3, 2];
-        assert_eq!(children(&l, 0, l.len()), [0]);
-        assert_eq!(children(&l, 1, subsenses_end(&l, 0)), [1, 2, 3, 5]);
+        assert_eq!(parts(&l, 0, l.len()), [0]);
+        assert_eq!(parts(&l, 1, subsenses_end(&l, 0)), [1, 2, 3, 5]);
+        // lo/gos: I, 1, b, II, 1
+        let l = [2, 3, 4, 2, 3];
+        assert_eq!(parts(&l, 0, l.len()), [0, 3]);
         // ga/r: I, b, 2, II, 1, B, 2, C
         let l = [2, 4, 3, 2, 3, 1, 3, 1];
-        assert_eq!(children(&l, 0, l.len()), [0, 3, 5, 7]);
+        assert_eq!(parts(&l, 0, l.len()), [0, 3, 5, 7]);
     }
 
     #[test]
