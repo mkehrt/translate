@@ -19,7 +19,8 @@
 //!       Output is a JSON array with one record per lemma that matched, in
 //!       KEYS.json order: {"forms": [...], "entries": [...]}, the entries in
 //!       file order. One entry can appear under several lemmas. Each entry is
-//!       {"key", "glosses": [[...], ...]}, the English glosses of each main
+//!       {"key", "url", "glosses": [[...], ...]}: the entry's Perseus page
+//!       (not checked to exist) and the English glosses of each main
 //!       sense (A, B, ... and I, II, ...; see [`summary`]); with --full, the
 //!       whole parsed entry. Lemmas that matched nothing are listed on stderr.
 //!

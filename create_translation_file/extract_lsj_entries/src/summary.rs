@@ -32,6 +32,9 @@ use crate::entry::{Entry, Node, Sense};
 #[derive(Debug, Serialize)]
 pub struct Summary<'a> {
     pub key: &'a str,
+    /// The entry's page on the Perseus website. Not checked: Perseus lacks
+    /// pages for some keys.
+    pub url: String,
     /// One list of glosses per main sense, in entry order.
     pub glosses: Vec<Vec<String>>,
 }
@@ -58,8 +61,23 @@ pub fn summarize(entry: &Entry) -> Summary<'_> {
     groups.retain(|g| !g.is_empty());
     Summary {
         key: &entry.key,
+        url: perseus_url(&entry.key),
         glosses: groups,
     }
+}
+
+/// The Perseus Hopper page for the LSJ entry with this key.
+pub fn perseus_url(key: &str) -> String {
+    const PREFIX: &str = "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=";
+    let mut url = String::from(PREFIX);
+    for b in key.bytes() {
+        if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+            url.push(b as char);
+        } else {
+            url.push_str(&format!("%{b:02X}"));
+        }
+    }
+    url
 }
 
 /// Index after the last subsense of sense `i`.
@@ -236,6 +254,14 @@ fn tidy(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn builds_urls() {
+        let prefix = "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=";
+        assert_eq!(perseus_url("lo/gos"), format!("{prefix}lo%2Fgos"));
+        assert_eq!(perseus_url("*)ihsou=s"), format!("{prefix}%2A%29ihsou%3Ds"));
+        assert_eq!(perseus_url("ei)mi/1"), format!("{prefix}ei%29mi%2F1"));
+    }
 
     #[test]
     fn splits_into_children() {
