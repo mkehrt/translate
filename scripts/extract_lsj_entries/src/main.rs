@@ -3,9 +3,9 @@
 //! Each entry is deserialized into an [`entry::Entry`].
 //!
 //! Usage:
-//!   extract_lexemes FILE.xml [FILE.xml ...]
+//!   extract_lsj_entries FILE.xml [FILE.xml ...]
 //!       Print the key of every entry, one per line.
-//!   extract_lexemes --keys KEYS.json FILE.xml [FILE.xml ...]
+//!   extract_lsj_entries --keys KEYS.json FILE.xml [FILE.xml ...]
 //!       Print a JSON array of the entries whose key is in KEYS.json, a JSON
 //!       list of Beta Code keys such as ["lo/gos", "a)/qeos1"]. Keys must match
 //!       exactly, including any homograph number. Keys that match no entry are
@@ -29,7 +29,7 @@ use quick_xml::reader::Reader;
 use entry::Entry;
 
 const ENTRY_TAG: &str = "entryFree";
-const USAGE: &str = "usage: extract_lexemes [--keys KEYS.json] FILE.xml [FILE.xml ...]";
+const USAGE: &str = "usage: extract_lsj_entries [--keys KEYS.json] FILE.xml [FILE.xml ...]";
 
 /// Calls `f` on every entry of the file whose key satisfies `want`, in
 /// document order. Returns (entries in the file, entries passed to `f`).
