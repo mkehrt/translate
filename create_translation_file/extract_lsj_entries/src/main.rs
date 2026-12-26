@@ -5,7 +5,7 @@
 //! Usage:
 //!   extract_lsj_entries FILE.xml [FILE.xml ...]
 //!       Print the key of every entry, one per line.
-//!   extract_lsj_entries --keys KEYS.json [--exact] [--full] FILE.xml [FILE.xml ...]
+//!   extract_lsj_entries --keys KEYS.json [--aliases ALIASES.json] [--exact] [--full] FILE.xml [FILE.xml ...]
 //!       Print the entries matching each lemma of KEYS.json. KEYS.json is a
 //!       JSON list of lemmas; each lemma is a list of alternate Beta Code
 //!       forms, or a single string for a lemma with one form:
@@ -15,6 +15,13 @@
 //!       capitalized form match a lowercase key, and falls back to
 //!       capitalized keys for lowercase forms; see [`keys`]. With
 //!       --exact, a form must equal the key.
+//!
+//!       ALIASES.json maps lemma forms to the LSJ key they are listed under
+//!       when the spelling differs:
+//!       [{"lemma": "ginw/skw", "lsj": "gignw/skw"}, ...]. A lemma uses
+//!       its alias only if it matched nothing else, or if none of the
+//!       entries it matched has glosses (gi/nomai is only "v. gign-"); the
+//!       alias's entries then replace the others.
 //!
 //!       Output is a JSON array with one record per lemma that matched, in
 //!       KEYS.json order: {"forms": [...], "entries": [...]}, the entries in
@@ -52,7 +59,8 @@ use summary::{See, Summary};
 
 const ENTRY_TAG: &str = "entryFree";
 const USAGE: &str =
-    "usage: extract_lsj_entries [--keys KEYS.json [--exact] [--full]] FILE.xml [FILE.xml ...]";
+    "usage: extract_lsj_entries [--keys KEYS.json [--aliases ALIASES.json] [--exact] [--full]] \
+     FILE.xml [FILE.xml ...]";
 
 /// Calls `f` on every entry of the file whose key satisfies `want`, in
 /// document order. Returns (entries in the file, entries passed to `f`).
@@ -156,6 +164,7 @@ fn extract(
     let mut entries: Vec<Entry> = Vec::new();
     let mut by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
     let mut fallback_by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
+    let mut alias_by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
     let mut all_keys = KeyIndex::default();
     let mut total = 0u64;
     let mut ok = true;
@@ -164,7 +173,9 @@ fn extract(
             Path::new(path),
             |k| {
                 all_keys.add(k);
-                !keys.lemmas_for(k).is_empty() || !keys.fallback_lemmas_for(k).is_empty()
+                !keys.lemmas_for(k).is_empty()
+                    || !keys.fallback_lemmas_for(k).is_empty()
+                    || !keys.alias_lemmas_for(k).is_empty()
             },
             |entry| {
                 for &lemma in keys.lemmas_for(&entry.key) {
@@ -172,6 +183,9 @@ fn extract(
                 }
                 for &lemma in keys.fallback_lemmas_for(&entry.key) {
                     fallback_by_lemma[lemma].push(entries.len());
+                }
+                for lemma in keys.alias_lemmas_for(&entry.key) {
+                    alias_by_lemma[lemma].push(entries.len());
                 }
                 entries.push(entry);
                 Ok(())
@@ -198,10 +212,19 @@ fn extract(
         }
     }
 
-    let mut summaries: Vec<Summary> = Vec::new();
+    // A lemma with no glosses takes its alias matches. Summaries are made
+    // even with --full, to decide this.
+    let mut summaries: Vec<Summary> = entries.iter().map(summary::summarize).collect();
+    let mut aliased = 0;
+    for (primary, alias) in by_lemma.iter_mut().zip(alias_by_lemma) {
+        if !alias.is_empty() && primary.iter().all(|&i| summaries[i].glosses.is_empty()) {
+            *primary = alias;
+            aliased += 1;
+        }
+    }
+
     let mut followed = 0;
     if !full {
-        summaries = entries.iter().map(summary::summarize).collect();
         followed = follow_cross_references(paths, &entries, &mut summaries, &by_lemma, &all_keys)?;
     }
 
@@ -251,7 +274,8 @@ fn extract(
     let multiple = by_lemma.iter().filter(|e| e.len() > 1).count();
     eprintln!(
         "total: {total} entries in {} file(s); {} of {} lemma(s) found \
-         ({fallbacks} only as a capitalized key), {multiple} with more than one entry",
+         ({fallbacks} only as a capitalized key, {aliased} by alias), \
+         {multiple} with more than one entry",
         paths.len(),
         keys.lemmas.len() - missing.len(),
         keys.lemmas.len()
@@ -320,12 +344,17 @@ fn follow_cross_references(
 fn main() -> ExitCode {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let mut keys_path: Option<String> = None;
+    let mut aliases_path: Option<String> = None;
     let mut exact = false;
     let mut full = false;
     while let Some(arg) = args.first().cloned() {
         match arg.as_str() {
             "--keys" if args.len() >= 2 => {
                 keys_path = Some(args[1].clone());
+                args.drain(..2);
+            }
+            "--aliases" if args.len() >= 2 => {
+                aliases_path = Some(args[1].clone());
                 args.drain(..2);
             }
             "--exact" => {
@@ -342,7 +371,7 @@ fn main() -> ExitCode {
     let paths = args;
     if paths.is_empty()
         || paths.iter().any(|p| p.starts_with("--"))
-        || ((exact || full) && keys_path.is_none())
+        || ((exact || full || aliases_path.is_some()) && keys_path.is_none())
     {
         eprintln!("{USAGE}");
         return ExitCode::from(2);
@@ -354,7 +383,7 @@ fn main() -> ExitCode {
             out.flush()?;
             Ok(ok)
         }),
-        Some(path) => match Keys::read(&path, !exact) {
+        Some(path) => match Keys::read(&path, aliases_path.as_deref(), !exact) {
             Ok(keys) => extract(&paths, &keys, full, &mut out),
             Err(e) => {
                 eprintln!("{e}");

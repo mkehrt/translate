@@ -15,6 +15,16 @@
 //! word (Στέφανος, στέφανος).
 //!
 //! In exact matching, a form must equal the entry key.
+//!
+//! An alias table (`--aliases`) maps a lemma form to the LSJ key it is
+//! listed under when the spelling differs: Koine to Attic (`ginw/skw` to
+//! `gignw/skw`), a middle verb to its active (`fobe/omai` to `fobe/w`).
+//! It is a JSON list of `{"lemma": form, "lsj": key}` objects; a form
+//! listed more than once matches each key. Alias keys are always compared
+//! loosely: vowel-length marks are ignored, and so is the homograph number
+//! unless the alias gives one (`xra/w2` names only that entry). A lemma
+//! uses its alias matches only if it matched nothing else, or if none of
+//! its other entries has glosses; see the caller.
 
 use std::collections::HashMap;
 use std::error::Error;
@@ -26,6 +36,14 @@ enum Lemma {
     Forms(Vec<String>),
 }
 
+/// One alias: a lemma form and the LSJ key it is listed under.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Alias {
+    lemma: String,
+    lsj: String,
+}
+
 /// The key list: lemmas in input order, and indexes from the string an
 /// entry key must have (after normalization, in loose mode) to the lemmas
 /// it matches.
@@ -35,6 +53,8 @@ pub struct Keys {
     index: HashMap<String, Vec<usize>>,
     /// Lowercase forms, for matching capitalized keys as a fallback.
     fallback: HashMap<String, Vec<usize>>,
+    /// Normalized alias keys.
+    aliased: HashMap<String, Vec<usize>>,
 }
 
 fn add(index: &mut HashMap<String, Vec<usize>>, key: String, lemma: usize) {
@@ -46,10 +66,39 @@ fn add(index: &mut HashMap<String, Vec<usize>>, key: String, lemma: usize) {
 
 impl Keys {
     /// Reads a key list from a JSON file.
-    pub fn read(path: &str, loose: bool) -> Result<Keys, Box<dyn Error>> {
-        let text =
-            std::fs::read_to_string(path).map_err(|e| format!("{path}: cannot read: {e}"))?;
-        Keys::parse(&text, loose).map_err(|e| format!("{path}: {e}").into())
+    /// Reads a key list, and an alias table if one is given, from JSON files.
+    pub fn read(path: &str, aliases: Option<&str>, loose: bool) -> Result<Keys, Box<dyn Error>> {
+        let read = |path: &str| {
+            std::fs::read_to_string(path).map_err(|e| format!("{path}: cannot read: {e}"))
+        };
+        let text = read(path)?;
+        let mut keys = Keys::parse(&text, loose).map_err(|e| format!("{path}: {e}"))?;
+        if let Some(aliases) = aliases {
+            let text = read(aliases)?;
+            keys.add_aliases(&text)
+                .map_err(|e| format!("{aliases}: {e}"))?;
+        }
+        Ok(keys)
+    }
+
+    /// Adds an alias table. Forms no lemma has are ignored, so one table
+    /// can serve several key lists.
+    fn add_aliases(&mut self, text: &str) -> Result<(), String> {
+        let aliases: Vec<Alias> = serde_json::from_str(text).map_err(|e| {
+            format!(r#"expected a JSON list of {{"lemma": ..., "lsj": ...}} objects: {e}"#)
+        })?;
+        let mut by_form: HashMap<&str, Vec<&str>> = HashMap::new();
+        for alias in &aliases {
+            by_form.entry(&alias.lemma).or_default().push(&alias.lsj);
+        }
+        for (i, forms) in self.lemmas.iter().enumerate() {
+            for form in forms {
+                for key in by_form.get(form.as_str()).into_iter().flatten() {
+                    add(&mut self.aliased, alias_key(key), i);
+                }
+            }
+        }
+        Ok(())
     }
 
     fn parse(text: &str, loose: bool) -> Result<Keys, String> {
@@ -88,6 +137,7 @@ impl Keys {
             loose,
             index,
             fallback,
+            aliased: HashMap::new(),
         })
     }
 
@@ -111,6 +161,19 @@ impl Keys {
         self.fallback
             .get(&lowercase(&normalize(key)))
             .map_or(&[], Vec::as_slice)
+    }
+
+    /// The lemmas whose alias names this key.
+    pub fn alias_lemmas_for(&self, key: &str) -> Vec<usize> {
+        let mut lemmas: Vec<usize> = Vec::new();
+        for k in [normalize(key), alias_key(key)] {
+            for &i in self.aliased.get(&k).map_or(&[][..], Vec::as_slice) {
+                if !lemmas.contains(&i) {
+                    lemmas.push(i);
+                }
+            }
+        }
+        lemmas
     }
 }
 
@@ -156,6 +219,11 @@ pub fn normalize(key: &str) -> String {
         .chars()
         .filter(|&c| c != '^' && c != '_')
         .collect()
+}
+
+/// Drops the vowel-length marks, keeping any homograph number.
+fn alias_key(key: &str) -> String {
+    key.chars().filter(|&c| c != '^' && c != '_').collect()
 }
 
 /// Rewrites capitals as lowercase letters: `*)iwa/nnhs` -> `i)wa/nnhs`.
@@ -249,5 +317,38 @@ mod tests {
     #[test]
     fn rejects_empty_lemma() {
         assert!(Keys::parse(r#"["a", []]"#, true).is_err());
+    }
+
+    #[test]
+    fn matches_homograph_aliases() {
+        let mut keys = Keys::parse(r#"["xra/omai"]"#, true).unwrap();
+        keys.add_aliases(r#"[{"lemma": "xra/omai", "lsj": "xra/w2"}]"#)
+            .unwrap();
+        assert_eq!(keys.alias_lemmas_for("xra/w2"), [0]);
+        assert!(keys.alias_lemmas_for("xra/w1").is_empty());
+    }
+
+    #[test]
+    fn rejects_bad_aliases() {
+        let mut keys = Keys::parse(r#"["a"]"#, true).unwrap();
+        assert!(keys.add_aliases(r#"{"a": "b"}"#).is_err());
+        assert!(
+            keys.add_aliases(r#"[{"lemma": "a", "lsj": "b", "x": 1}]"#)
+                .is_err()
+        );
+        assert!(keys.add_aliases(r#"[{"lemma": "a"}]"#).is_err());
+    }
+
+    #[test]
+    fn matches_aliases() {
+        let mut keys = Keys::parse(r#"["ginw/skw", "lo/gos"]"#, false).unwrap();
+        keys.add_aliases(
+            r#"[{"lemma": "ginw/skw", "lsj": "gignw/skw"}, {"lemma": "a)/llo", "lsj": "x"}]"#,
+        )
+        .unwrap();
+        assert_eq!(keys.alias_lemmas_for("gignw/skw"), [0]);
+        assert_eq!(keys.alias_lemmas_for("gi^gnw/skw2"), [0]);
+        assert!(keys.alias_lemmas_for("x").is_empty());
+        assert!(keys.lemmas_for("gignw/skw").is_empty());
     }
 }
