@@ -5,21 +5,28 @@
 //! Usage:
 //!   extract_lsj_entries FILE.xml [FILE.xml ...]
 //!       Print the key of every entry, one per line.
-//!   extract_lsj_entries --keys KEYS.json FILE.xml [FILE.xml ...]
-//!       Print a JSON array of the entries whose key is in KEYS.json. KEYS.json
-//!       is a JSON list of lemmas; each lemma is a list of alternate Beta Code
+//!   extract_lsj_entries --keys KEYS.json [--exact] FILE.xml [FILE.xml ...]
+//!       Print the entries matching each lemma of KEYS.json. KEYS.json is a
+//!       JSON list of lemmas; each lemma is a list of alternate Beta Code
 //!       forms, or a single string for a lemma with one form:
-//!       [["lo/gos"], ["ou(/tw", "ou(/tws"], "a)/qeos1"]. Keys must match
-//!       exactly, including any homograph number. Every form that matches is
-//!       printed. Lemmas none of whose forms match an entry are reported on
-//!       stderr.
+//!       [["lo/gos"], ["ou(/tw", "ou(/tws"], "a)/qeos"].
+//!
+//!       Matching ignores homograph numbers and vowel-length marks, lets a
+//!       capitalized form match a lowercase key, and falls back to
+//!       capitalized keys for lowercase forms; see [`keys`]. With
+//!       --exact, a form must equal the key.
+//!
+//!       Output is a JSON array with one record per lemma that matched, in
+//!       KEYS.json order: {"forms": [...], "entries": [Entry, ...]}, the
+//!       entries in file order. One entry can appear under several lemmas.
+//!       Lemmas that matched nothing are listed on stderr.
 //!
 //! Counts of entries per file and in total are reported on stderr.
 
 #[allow(dead_code)] // Most fields aren't read until entries are rendered.
 mod entry;
+mod keys;
 
-use std::collections::HashSet;
 use std::error::Error;
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
@@ -30,9 +37,11 @@ use quick_xml::events::Event;
 use quick_xml::reader::Reader;
 
 use entry::Entry;
+use keys::Keys;
 
 const ENTRY_TAG: &str = "entryFree";
-const USAGE: &str = "usage: extract_lsj_entries [--keys KEYS.json] FILE.xml [FILE.xml ...]";
+const USAGE: &str =
+    "usage: extract_lsj_entries [--keys KEYS.json [--exact]] FILE.xml [FILE.xml ...]";
 
 /// Calls `f` on every entry of the file whose key satisfies `want`, in
 /// document order. Returns (entries in the file, entries passed to `f`).
@@ -79,38 +88,11 @@ fn for_each_entry(
     Ok((seen, used))
 }
 
-/// One lemma of the key list: its alternate forms, or a single form.
-#[derive(serde::Deserialize)]
-#[serde(untagged)]
-enum Lemma {
-    One(String),
-    Forms(Vec<String>),
-}
-
-/// The lemmas of a key list, each as a list of alternate forms.
-struct Keys {
-    lemmas: Vec<Vec<String>>,
-    all: HashSet<String>,
-}
-
-/// Reads a JSON list whose elements are strings or lists of strings.
-fn read_keys(path: &str) -> Result<Keys, Box<dyn Error>> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: cannot read: {e}"))?;
-    let lemmas: Vec<Lemma> = serde_json::from_str(&text).map_err(|e| {
-        format!("{path}: expected a JSON list of strings or lists of strings: {e}")
-    })?;
-    let lemmas: Vec<Vec<String>> = lemmas
-        .into_iter()
-        .map(|l| match l {
-            Lemma::One(form) => vec![form],
-            Lemma::Forms(forms) => forms,
-        })
-        .collect();
-    if let Some(i) = lemmas.iter().position(Vec::is_empty) {
-        return Err(format!("{path}: lemma {i} has no forms").into());
-    }
-    let all = lemmas.iter().flatten().cloned().collect();
-    Ok(Keys { lemmas, all })
+/// One output record: a lemma and the entries it matched.
+#[derive(serde::Serialize)]
+struct Matched<'a> {
+    forms: &'a [String],
+    entries: Vec<&'a Entry>,
 }
 
 fn is_broken_pipe(e: &(dyn Error + 'static)) -> bool {
@@ -123,117 +105,160 @@ fn is_broken_pipe(e: &(dyn Error + 'static)) -> bool {
     false
 }
 
-fn main() -> ExitCode {
-    let mut args: Vec<String> = std::env::args().skip(1).collect();
-    let mut keys: Option<Keys> = None;
-    if args.first().map(String::as_str) == Some("--keys") {
-        if args.len() < 2 {
-            eprintln!("{USAGE}");
-            return ExitCode::from(2);
-        }
-        match read_keys(&args[1]) {
-            Ok(k) => keys = Some(k),
+/// Prints every entry's key. Returns false if a file failed.
+fn list_keys(paths: &[String], out: &mut impl Write) -> Result<bool, Box<dyn Error>> {
+    let mut total = 0u64;
+    let mut ok = true;
+    for path in paths {
+        match for_each_entry(Path::new(path), |_| true, |entry| {
+            writeln!(out, "{}", entry.key)?;
+            Ok(())
+        }) {
+            Ok((seen, _)) => {
+                eprintln!("{path}: {seen} entries");
+                total += seen;
+            }
+            Err(e) if is_broken_pipe(e.as_ref()) => return Err(e),
             Err(e) => {
                 eprintln!("{e}");
-                return ExitCode::from(2);
+                ok = false;
             }
         }
-        args.drain(..2);
+    }
+    eprintln!("total: {total} entries in {} file(s)", paths.len());
+    Ok(ok)
+}
+
+/// Prints the entries matching each lemma. Returns false if a file failed.
+fn extract(paths: &[String], keys: &Keys, out: &mut impl Write) -> Result<bool, Box<dyn Error>> {
+    // Matched entries are kept until the end, since output is grouped by
+    // lemma and a lemma's entries can be in different files.
+    let mut entries: Vec<Entry> = Vec::new();
+    let mut by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
+    let mut fallback_by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
+    let mut total = 0u64;
+    let mut ok = true;
+    for path in paths {
+        let result = for_each_entry(
+            Path::new(path),
+            |k| !keys.lemmas_for(k).is_empty() || !keys.fallback_lemmas_for(k).is_empty(),
+            |entry| {
+                for &lemma in keys.lemmas_for(&entry.key) {
+                    by_lemma[lemma].push(entries.len());
+                }
+                for &lemma in keys.fallback_lemmas_for(&entry.key) {
+                    fallback_by_lemma[lemma].push(entries.len());
+                }
+                entries.push(entry);
+                Ok(())
+            },
+        );
+        match result {
+            Ok((seen, used)) => {
+                eprintln!("{path}: {seen} entries, {used} matched");
+                total += seen;
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ok = false;
+            }
+        }
+    }
+
+    // A lemma with no other match takes its fallback matches.
+    let mut fallbacks = 0;
+    for (primary, fallback) in by_lemma.iter_mut().zip(fallback_by_lemma) {
+        if primary.is_empty() && !fallback.is_empty() {
+            *primary = fallback;
+            fallbacks += 1;
+        }
+    }
+
+    writeln!(out, "[")?;
+    let mut first = true;
+    let mut missing = Vec::new();
+    for (forms, indexes) in keys.lemmas.iter().zip(&by_lemma) {
+        if indexes.is_empty() {
+            missing.push(forms);
+            continue;
+        }
+        if !first {
+            writeln!(out, ",")?;
+        }
+        first = false;
+        let record = Matched { forms, entries: indexes.iter().map(|&i| &entries[i]).collect() };
+        serde_json::to_writer_pretty(&mut *out, &record)?;
+    }
+    writeln!(out, "{}", if first { "]" } else { "\n]" })?;
+    out.flush()?;
+
+    if !missing.is_empty() {
+        let shown: Vec<String> = missing
+            .iter()
+            .map(|forms| match forms.as_slice() {
+                [one] => format!("{one:?}"),
+                _ => format!("{forms:?}"),
+            })
+            .collect();
+        eprintln!("{} lemma(s) matched no entry: [{}]", missing.len(), shown.join(", "));
+    }
+    let multiple = by_lemma.iter().filter(|e| e.len() > 1).count();
+    eprintln!(
+        "total: {total} entries in {} file(s); {} of {} lemma(s) found \
+         ({fallbacks} only as a capitalized key), {multiple} with more than one entry",
+        paths.len(),
+        keys.lemmas.len() - missing.len(),
+        keys.lemmas.len()
+    );
+    Ok(ok)
+}
+
+fn main() -> ExitCode {
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let mut keys_path: Option<String> = None;
+    let mut exact = false;
+    while let Some(arg) = args.first().cloned() {
+        match arg.as_str() {
+            "--keys" if args.len() >= 2 => {
+                keys_path = Some(args[1].clone());
+                args.drain(..2);
+            }
+            "--exact" => {
+                exact = true;
+                args.remove(0);
+            }
+            _ => break,
+        }
     }
     let paths = args;
-    if paths.is_empty() || paths.iter().any(|p| p.starts_with("--")) {
+    if paths.is_empty() || paths.iter().any(|p| p.starts_with("--")) || (exact && keys_path.is_none())
+    {
         eprintln!("{USAGE}");
         return ExitCode::from(2);
     }
 
-    let stdout = io::stdout();
-    let mut out = BufWriter::new(stdout.lock());
-    let mut total = 0u64;
-    let mut found: HashSet<String> = HashSet::new();
-    let mut failed = false;
-
-    if keys.is_some() && writeln!(out, "[").is_err() {
-        return ExitCode::SUCCESS; // stdout already closed
-    }
-
-    for path in &paths {
-        let result = match &keys {
-            None => for_each_entry(Path::new(path), |_| true, |entry| {
-                writeln!(out, "{}", entry.key)?;
-                Ok(())
-            }),
-            Some(keys) => for_each_entry(Path::new(path), |k| keys.all.contains(k), |entry| {
-                if !found.is_empty() {
-                    writeln!(out, ",")?;
-                }
-                serde_json::to_writer_pretty(&mut out, &entry)?;
-                found.insert(entry.key);
-                Ok(())
-            }),
-        };
-        match result {
-            Ok((seen, used)) => {
-                match keys {
-                    None => eprintln!("{path}: {seen} entries"),
-                    Some(_) => eprintln!("{path}: {seen} entries, {used} matched"),
-                }
-                total += seen;
-            }
+    let mut out = BufWriter::new(io::stdout().lock());
+    let result = match keys_path {
+        None => list_keys(&paths, &mut out).and_then(|ok| {
+            out.flush()?;
+            Ok(ok)
+        }),
+        Some(path) => match Keys::read(&path, !exact) {
+            Ok(keys) => extract(&paths, &keys, &mut out),
             Err(e) => {
-                // A closed pipe (e.g. `| head`) is not an error worth reporting.
-                if is_broken_pipe(e.as_ref()) {
-                    return ExitCode::SUCCESS;
-                }
                 eprintln!("{e}");
-                failed = true;
+                return ExitCode::from(2);
             }
+        },
+    };
+    match result {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        // A closed pipe (e.g. `| head`) is not an error worth reporting.
+        Err(e) if is_broken_pipe(e.as_ref()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error writing output: {e}");
+            ExitCode::FAILURE
         }
     }
-
-    if let Some(keys) = &keys {
-        let end = if found.is_empty() { "]" } else { "\n]" };
-        if writeln!(out, "{end}").is_err() {
-            return ExitCode::SUCCESS;
-        }
-        let mut missing: Vec<&Vec<String>> = keys
-            .lemmas
-            .iter()
-            .filter(|forms| !forms.iter().any(|f| found.contains(f)))
-            .collect();
-        missing.sort();
-        if !missing.is_empty() {
-            let shown: Vec<String> = missing
-                .iter()
-                .map(|forms| match forms.as_slice() {
-                    [one] => format!("{one:?}"),
-                    _ => format!("{forms:?}"),
-                })
-                .collect();
-            eprintln!("{} lemma(s) matched no entry: [{}]", missing.len(), shown.join(", "));
-        }
-    }
-
-    if let Err(e) = out.flush()
-        && e.kind() != io::ErrorKind::BrokenPipe
-    {
-        eprintln!("error writing output: {e}");
-        failed = true;
-    }
-    match &keys {
-        None => eprintln!("total: {total} entries in {} file(s)", paths.len()),
-        Some(k) => {
-            let lemmas_found = k
-                .lemmas
-                .iter()
-                .filter(|forms| forms.iter().any(|f| found.contains(f)))
-                .count();
-            eprintln!(
-                "total: {total} entries in {} file(s), {lemmas_found} of {} lemma(s) found",
-                paths.len(),
-                k.lemmas.len()
-            )
-        }
-    }
-
-    if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }
 }
