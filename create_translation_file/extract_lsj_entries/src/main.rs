@@ -24,6 +24,11 @@
 //!       sense (A, B, ...; see [`summary`]); with --full, the
 //!       whole parsed entry. Lemmas that matched nothing are listed on stderr.
 //!
+//!       When none of a lemma's entries has glosses, each entry whose first
+//!       cross-reference names exactly one key (qe/lw: "v. e)qe/lw") takes
+//!       that entry's glosses instead, and gets "see": {"key", "url"} naming
+//!       it. Only one step is followed.
+//!
 //! Counts of entries per file and in total are reported on stderr.
 
 #[allow(dead_code)] // Most fields aren't read until entries are rendered.
@@ -31,6 +36,7 @@ mod entry;
 mod keys;
 mod summary;
 
+use std::collections::{HashMap, HashSet};
 use std::error::Error;
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
@@ -41,7 +47,8 @@ use quick_xml::events::Event;
 use quick_xml::reader::Reader;
 
 use entry::Entry;
-use keys::Keys;
+use keys::{KeyIndex, Keys};
+use summary::{See, Summary};
 
 const ENTRY_TAG: &str = "entryFree";
 const USAGE: &str =
@@ -56,7 +63,7 @@ const USAGE: &str =
 /// and entries that aren't wanted are never deserialized.
 fn for_each_entry(
     path: &Path,
-    want: impl Fn(&str) -> bool,
+    mut want: impl FnMut(&str) -> bool,
     mut f: impl FnMut(Entry) -> Result<(), Box<dyn Error>>,
 ) -> Result<(u64, u64), Box<dyn Error>> {
     let xml = std::fs::read_to_string(path)
@@ -149,12 +156,16 @@ fn extract(
     let mut entries: Vec<Entry> = Vec::new();
     let mut by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
     let mut fallback_by_lemma: Vec<Vec<usize>> = vec![Vec::new(); keys.lemmas.len()];
+    let mut all_keys = KeyIndex::default();
     let mut total = 0u64;
     let mut ok = true;
     for path in paths {
         let result = for_each_entry(
             Path::new(path),
-            |k| !keys.lemmas_for(k).is_empty() || !keys.fallback_lemmas_for(k).is_empty(),
+            |k| {
+                all_keys.add(k);
+                !keys.lemmas_for(k).is_empty() || !keys.fallback_lemmas_for(k).is_empty()
+            },
             |entry| {
                 for &lemma in keys.lemmas_for(&entry.key) {
                     by_lemma[lemma].push(entries.len());
@@ -187,6 +198,13 @@ fn extract(
         }
     }
 
+    let mut summaries: Vec<Summary> = Vec::new();
+    let mut followed = 0;
+    if !full {
+        summaries = entries.iter().map(summary::summarize).collect();
+        followed = follow_cross_references(paths, &entries, &mut summaries, &by_lemma, &all_keys)?;
+    }
+
     writeln!(out, "[")?;
     let mut first = true;
     let mut missing = Vec::new();
@@ -199,17 +217,16 @@ fn extract(
             writeln!(out, ",")?;
         }
         first = false;
-        let matched = indexes.iter().map(|&i| &entries[i]);
         if full {
             let record = Matched {
                 forms,
-                entries: matched.collect(),
+                entries: indexes.iter().map(|&i| &entries[i]).collect(),
             };
             serde_json::to_writer_pretty(&mut *out, &record)?;
         } else {
             let record = Matched {
                 forms,
-                entries: matched.map(summary::summarize).collect(),
+                entries: indexes.iter().map(|&i| &summaries[i]).collect(),
             };
             serde_json::to_writer_pretty(&mut *out, &record)?;
         }
@@ -239,7 +256,65 @@ fn extract(
         keys.lemmas.len() - missing.len(),
         keys.lemmas.len()
     );
+    if !full {
+        eprintln!("{followed} lemma(s) given glosses by following a cross-reference");
+    }
     Ok(ok)
+}
+
+/// For each lemma none of whose entries has glosses, gives each of its
+/// entries the glosses of the entry its first cross-reference names, if
+/// that is exactly one key, and sets `see`. Only one step is taken: a
+/// target that is itself a cross-reference gives no glosses. The targets
+/// are read in a second pass over the files. Returns the number of lemmas
+/// that got glosses this way.
+fn follow_cross_references(
+    paths: &[String],
+    entries: &[Entry],
+    summaries: &mut [Summary],
+    by_lemma: &[Vec<usize>],
+    all_keys: &KeyIndex,
+) -> Result<usize, Box<dyn Error>> {
+    // Entry index -> target key.
+    let mut targets: HashMap<usize, String> = HashMap::new();
+    let mut lemmas = Vec::new();
+    for indexes in by_lemma {
+        if indexes.is_empty() || indexes.iter().any(|&i| !summaries[i].glosses.is_empty()) {
+            continue;
+        }
+        let mut any = false;
+        for &i in indexes {
+            if let Some(key) = summary::cross_reference(&entries[i]).and_then(|t| all_keys.resolve(t)) {
+                targets.insert(i, key.to_string());
+                any = true;
+            }
+        }
+        if any {
+            lemmas.push(indexes);
+        }
+    }
+    if targets.is_empty() {
+        return Ok(0);
+    }
+
+    let wanted: HashSet<&str> = targets.values().map(String::as_str).collect();
+    let mut glosses: HashMap<String, Vec<String>> = HashMap::new();
+    for path in paths {
+        for_each_entry(Path::new(path), |k| wanted.contains(k), |entry| {
+            let summary = summary::summarize(&entry);
+            glosses.insert(summary.key, summary.glosses);
+            Ok(())
+        })?;
+    }
+
+    for (&i, key) in &targets {
+        summaries[i].glosses = glosses.get(key).cloned().unwrap_or_default();
+        summaries[i].see = Some(See::new(key));
+    }
+    Ok(lemmas
+        .iter()
+        .filter(|indexes| indexes.iter().any(|&i| !summaries[i].glosses.is_empty()))
+        .count())
 }
 
 fn main() -> ExitCode {

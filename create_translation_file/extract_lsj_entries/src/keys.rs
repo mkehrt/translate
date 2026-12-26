@@ -114,6 +114,42 @@ impl Keys {
     }
 }
 
+/// All LSJ entry keys, for resolving cross-references.
+#[derive(Default)]
+pub struct KeyIndex {
+    by_normalized: HashMap<String, Vec<String>>,
+}
+
+impl KeyIndex {
+    pub fn add(&mut self, key: &str) {
+        self.by_normalized
+            .entry(normalize(key))
+            .or_default()
+            .push(key.to_string());
+    }
+
+    /// The one key a cross-reference target names, if there is exactly one.
+    /// The target is compared like a lemma form in loose matching, and a
+    /// capitalized target also matches a lowercase key (`*ei)/dw` finds
+    /// `ei)/dw`). Targets that are a stem (`gign-`), several words or a
+    /// list (`o)belo/s, o)bolo/s`), or that match several keys, give None.
+    pub fn resolve(&self, target: &str) -> Option<&str> {
+        let t = target.trim().trim_end_matches(['.', ',', ';', ':']);
+        if t.is_empty() || t.ends_with('-') || t.contains([' ', ',']) {
+            return None;
+        }
+        let n = normalize(t);
+        let mut found = self.by_normalized.get(&n);
+        if found.is_none() && n.contains('*') {
+            found = self.by_normalized.get(&lowercase(&n));
+        }
+        match found.map(Vec::as_slice) {
+            Some([one]) => Some(one),
+            _ => None,
+        }
+    }
+}
+
 /// Drops a trailing homograph number and the vowel-length marks `^` and `_`.
 pub fn normalize(key: &str) -> String {
     key.trim_end_matches(|c: char| c.is_ascii_digit())
@@ -193,6 +229,21 @@ mod tests {
         assert!(k.lemmas_for("xristo/s").is_empty());
         assert_eq!(k.lemmas_for("*xristo/s"), [1]);
         assert!(k.fallback_lemmas_for("*ei)mi/").is_empty());
+    }
+
+    #[test]
+    fn resolves_cross_references() {
+        let mut k = KeyIndex::default();
+        for key in ["e)qe/lw", "ei)/dw", "pa=s1", "pa=s2", "de/ka"] {
+            k.add(key);
+        }
+        assert_eq!(k.resolve("e)qe/lw"), Some("e)qe/lw"));
+        assert_eq!(k.resolve("*ei)/dw"), Some("ei)/dw"));
+        assert_eq!(k.resolve("de/ka."), Some("de/ka"));
+        assert_eq!(k.resolve("pa=s"), None);
+        assert_eq!(k.resolve("gign-"), None);
+        assert_eq!(k.resolve("de/ka, e)qe/lw"), None);
+        assert_eq!(k.resolve("no/such"), None);
     }
 
     #[test]

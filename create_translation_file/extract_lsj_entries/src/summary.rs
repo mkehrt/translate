@@ -20,23 +20,85 @@
 //! Below the first level with a gloss, nothing is used, since the full
 //! entry is at `url`. An entry without senses gives the first gloss of its
 //! body. Repeated glosses are dropped.
+//!
+//! Entries with no glosses are often cross-references (`gi/nomai`:
+//! "v. gign-"; `qe/lw`: "v. e)qe/lw"). [`cross_reference`] gives the target
+//! of an entry's first one; `main` may then fill in the target's glosses
+//! and set `see`.
 
 use serde::Serialize;
 
 use crate::entry::{Entry, Node, Sense};
 
 #[derive(Debug, Serialize)]
-pub struct Summary<'a> {
-    pub key: &'a str,
+pub struct Summary {
+    pub key: String,
     /// The entry's page on the Perseus website. Not checked: Perseus lacks
     /// pages for some keys.
     pub url: String,
     /// The first gloss of each top-level sense, in entry order, without
-    /// duplicates.
+    /// duplicates; or, if `see` is set, those of the entry it refers to.
     pub glosses: Vec<String>,
+    /// The entry whose glosses these are, when this entry has none of its
+    /// own and refers to another.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub see: Option<See>,
 }
 
-pub fn summarize(entry: &Entry) -> Summary<'_> {
+#[derive(Debug, Serialize)]
+pub struct See {
+    pub key: String,
+    pub url: String,
+}
+
+impl See {
+    pub fn new(key: &str) -> See {
+        See {
+            key: key.to_string(),
+            url: perseus_url(key),
+        }
+    }
+}
+
+/// The target of the entry's cross-reference, if the entry is one: the
+/// first `<xr>` that opens a sense (nothing before it but punctuation) and
+/// is labelled "v." (see), "=", or "f.l. for" / "v.l. for" (a false or
+/// variant reading of), as in `qe/lw`: "A. v. e)qe/lw". The text is as
+/// written: "gign-", "*ei)/dw", "o)belo/s, o)bolo/s.".
+///
+/// References elsewhere in an entry are not used: in an entry with content
+/// they are usually about something else (`*sa/rdeis` mentions "v. ba/ptw"
+/// for dyeing). Nor is "s.v." (mentioned under another entry, which is
+/// about a different word).
+pub fn cross_reference(entry: &Entry) -> Option<&str> {
+    entry.body.iter().find_map(|node| match node {
+        Node::Sense(s) => leading_reference(&s.body),
+        _ => None,
+    })
+}
+
+fn leading_reference(nodes: &[Node]) -> Option<&str> {
+    let first = nodes.iter().find(|n| match n {
+        Node::Text(t) => !t.trim_matches(|c: char| c.is_whitespace() || ".,;:()".contains(c)).is_empty(),
+        _ => true,
+    })?;
+    let Node::Xr(xr) = first else { return None };
+    let mut label = None;
+    let mut target = None;
+    for n in &xr.body {
+        match n {
+            Node::Lbl(l) if label.is_none() => label = Some(l.text.trim()),
+            Node::Ref(r) if target.is_none() => target = Some(r.text.as_str()),
+            _ => {}
+        }
+    }
+    match label {
+        Some("v." | "=" | "f.l. for" | "f. l. for" | "v.l. for") => target,
+        _ => None,
+    }
+}
+
+pub fn summarize(entry: &Entry) -> Summary {
     let senses: Vec<&Sense> = entry
         .body
         .iter()
@@ -72,9 +134,10 @@ pub fn summarize(entry: &Entry) -> Summary<'_> {
         }
     }
     Summary {
-        key: &entry.key,
+        key: entry.key.clone(),
         url: perseus_url(&entry.key),
         glosses,
+        see: None,
     }
 }
 
