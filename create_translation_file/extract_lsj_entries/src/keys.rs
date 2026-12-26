@@ -83,7 +83,12 @@ impl Keys {
                 add(&mut index, n, i);
             }
         }
-        Ok(Keys { lemmas, loose, index, fallback })
+        Ok(Keys {
+            lemmas,
+            loose,
+            index,
+            fallback,
+        })
     }
 
     /// The lemmas (indexes into `lemmas`) that an entry with this key matches.
@@ -103,7 +108,9 @@ impl Keys {
         if !self.loose || !key.contains('*') {
             return &[];
         }
-        self.fallback.get(&lowercase(&normalize(key))).map_or(&[], Vec::as_slice)
+        self.fallback
+            .get(&lowercase(&normalize(key)))
+            .map_or(&[], Vec::as_slice)
     }
 }
 
@@ -162,8 +169,11 @@ mod tests {
 
     #[test]
     fn matches_loosely() {
-        let k = Keys::parse(r#"[["ei)mi/"], "*xristo/s", ["ou(/tw", "ou(/tws"], "lo/gos"]"#, true)
-            .unwrap();
+        let k = Keys::parse(
+            r#"[["ei)mi/"], "*xristo/s", ["ou(/tw", "ou(/tws"], "lo/gos"]"#,
+            true,
+        )
+        .unwrap();
         assert_eq!(k.lemmas_for("ei)mi/1"), [0]);
         assert_eq!(k.lemmas_for("ei)mi/2"), [0]);
         assert_eq!(k.lemmas_for("xristo/s"), [1]);

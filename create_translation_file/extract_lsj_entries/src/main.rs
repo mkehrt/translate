@@ -5,7 +5,7 @@
 //! Usage:
 //!   extract_lsj_entries FILE.xml [FILE.xml ...]
 //!       Print the key of every entry, one per line.
-//!   extract_lsj_entries --keys KEYS.json [--exact] FILE.xml [FILE.xml ...]
+//!   extract_lsj_entries --keys KEYS.json [--exact] [--full] FILE.xml [FILE.xml ...]
 //!       Print the entries matching each lemma of KEYS.json. KEYS.json is a
 //!       JSON list of lemmas; each lemma is a list of alternate Beta Code
 //!       forms, or a single string for a lemma with one form:
@@ -17,15 +17,18 @@
 //!       --exact, a form must equal the key.
 //!
 //!       Output is a JSON array with one record per lemma that matched, in
-//!       KEYS.json order: {"forms": [...], "entries": [Entry, ...]}, the
-//!       entries in file order. One entry can appear under several lemmas.
-//!       Lemmas that matched nothing are listed on stderr.
+//!       KEYS.json order: {"forms": [...], "entries": [...]}, the entries in
+//!       file order. One entry can appear under several lemmas. Each entry is
+//!       {"key", "glosses": [[...], ...]}, the English glosses of each main
+//!       sense (A, B, ... and I, II, ...; see [`summary`]); with --full, the
+//!       whole parsed entry. Lemmas that matched nothing are listed on stderr.
 //!
 //! Counts of entries per file and in total are reported on stderr.
 
 #[allow(dead_code)] // Most fields aren't read until entries are rendered.
 mod entry;
 mod keys;
+mod summary;
 
 use std::error::Error;
 use std::io::{self, BufWriter, Write};
@@ -41,7 +44,7 @@ use keys::Keys;
 
 const ENTRY_TAG: &str = "entryFree";
 const USAGE: &str =
-    "usage: extract_lsj_entries [--keys KEYS.json [--exact]] FILE.xml [FILE.xml ...]";
+    "usage: extract_lsj_entries [--keys KEYS.json [--exact] [--full]] FILE.xml [FILE.xml ...]";
 
 /// Calls `f` on every entry of the file whose key satisfies `want`, in
 /// document order. Returns (entries in the file, entries passed to `f`).
@@ -90,9 +93,9 @@ fn for_each_entry(
 
 /// One output record: a lemma and the entries it matched.
 #[derive(serde::Serialize)]
-struct Matched<'a> {
+struct Matched<'a, T> {
     forms: &'a [String],
-    entries: Vec<&'a Entry>,
+    entries: Vec<T>,
 }
 
 fn is_broken_pipe(e: &(dyn Error + 'static)) -> bool {
@@ -110,10 +113,14 @@ fn list_keys(paths: &[String], out: &mut impl Write) -> Result<bool, Box<dyn Err
     let mut total = 0u64;
     let mut ok = true;
     for path in paths {
-        match for_each_entry(Path::new(path), |_| true, |entry| {
-            writeln!(out, "{}", entry.key)?;
-            Ok(())
-        }) {
+        match for_each_entry(
+            Path::new(path),
+            |_| true,
+            |entry| {
+                writeln!(out, "{}", entry.key)?;
+                Ok(())
+            },
+        ) {
             Ok((seen, _)) => {
                 eprintln!("{path}: {seen} entries");
                 total += seen;
@@ -130,7 +137,12 @@ fn list_keys(paths: &[String], out: &mut impl Write) -> Result<bool, Box<dyn Err
 }
 
 /// Prints the entries matching each lemma. Returns false if a file failed.
-fn extract(paths: &[String], keys: &Keys, out: &mut impl Write) -> Result<bool, Box<dyn Error>> {
+fn extract(
+    paths: &[String],
+    keys: &Keys,
+    full: bool,
+    out: &mut impl Write,
+) -> Result<bool, Box<dyn Error>> {
     // Matched entries are kept until the end, since output is grouped by
     // lemma and a lemma's entries can be in different files.
     let mut entries: Vec<Entry> = Vec::new();
@@ -186,8 +198,20 @@ fn extract(paths: &[String], keys: &Keys, out: &mut impl Write) -> Result<bool, 
             writeln!(out, ",")?;
         }
         first = false;
-        let record = Matched { forms, entries: indexes.iter().map(|&i| &entries[i]).collect() };
-        serde_json::to_writer_pretty(&mut *out, &record)?;
+        let matched = indexes.iter().map(|&i| &entries[i]);
+        if full {
+            let record = Matched {
+                forms,
+                entries: matched.collect(),
+            };
+            serde_json::to_writer_pretty(&mut *out, &record)?;
+        } else {
+            let record = Matched {
+                forms,
+                entries: matched.map(summary::summarize).collect(),
+            };
+            serde_json::to_writer_pretty(&mut *out, &record)?;
+        }
     }
     writeln!(out, "{}", if first { "]" } else { "\n]" })?;
     out.flush()?;
@@ -200,7 +224,11 @@ fn extract(paths: &[String], keys: &Keys, out: &mut impl Write) -> Result<bool, 
                 _ => format!("{forms:?}"),
             })
             .collect();
-        eprintln!("{} lemma(s) matched no entry: [{}]", missing.len(), shown.join(", "));
+        eprintln!(
+            "{} lemma(s) matched no entry: [{}]",
+            missing.len(),
+            shown.join(", ")
+        );
     }
     let multiple = by_lemma.iter().filter(|e| e.len() > 1).count();
     eprintln!(
@@ -217,6 +245,7 @@ fn main() -> ExitCode {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let mut keys_path: Option<String> = None;
     let mut exact = false;
+    let mut full = false;
     while let Some(arg) = args.first().cloned() {
         match arg.as_str() {
             "--keys" if args.len() >= 2 => {
@@ -227,11 +256,17 @@ fn main() -> ExitCode {
                 exact = true;
                 args.remove(0);
             }
+            "--full" => {
+                full = true;
+                args.remove(0);
+            }
             _ => break,
         }
     }
     let paths = args;
-    if paths.is_empty() || paths.iter().any(|p| p.starts_with("--")) || (exact && keys_path.is_none())
+    if paths.is_empty()
+        || paths.iter().any(|p| p.starts_with("--"))
+        || ((exact || full) && keys_path.is_none())
     {
         eprintln!("{USAGE}");
         return ExitCode::from(2);
@@ -244,7 +279,7 @@ fn main() -> ExitCode {
             Ok(ok)
         }),
         Some(path) => match Keys::read(&path, !exact) {
-            Ok(keys) => extract(&paths, &keys, &mut out),
+            Ok(keys) => extract(&paths, &keys, full, &mut out),
             Err(e) => {
                 eprintln!("{e}");
                 return ExitCode::from(2);
