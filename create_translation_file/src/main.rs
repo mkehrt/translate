@@ -23,7 +23,6 @@ mod lookup;
 mod lsj;
 mod matching;
 mod morphgnt;
-#[allow(dead_code)] // Read by later steps.
 mod morphology;
 mod summary;
 mod text;

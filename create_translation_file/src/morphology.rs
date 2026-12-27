@@ -11,6 +11,8 @@
 //! the SBLGNT data (gender of ἐγώ and σύ, degree of adjectives) is an
 //! [`Option`].
 
+use std::fmt;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Morphology {
     Verb {
@@ -363,6 +365,140 @@ pub fn parse(pos: &str, code: &str) -> Result<Morphology, String> {
     c.finish(morphology)
 }
 
+/// Implements Display for a field enum as a fixed name per variant.
+macro_rules! names {
+    ($t:ty { $($variant:ident => $name:literal),* $(,)? }) => {
+        impl fmt::Display for $t {
+            fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str(match self {
+                    $(<$t>::$variant => $name,)*
+                })
+            }
+        }
+    };
+}
+
+names!(Person { First => "1st person", Second => "2nd person", Third => "3rd person" });
+names!(Tense {
+    Present => "present",
+    Imperfect => "imperfect",
+    Future => "future",
+    Aorist => "aorist",
+    Perfect => "perfect",
+    Pluperfect => "pluperfect",
+});
+names!(Voice { Active => "active", Middle => "middle", Passive => "passive" });
+names!(Mood {
+    Indicative => "indicative",
+    Subjunctive => "subjunctive",
+    Optative => "optative",
+    Imperative => "imperative",
+});
+names!(Case {
+    Nominative => "nominative",
+    Genitive => "genitive",
+    Dative => "dative",
+    Accusative => "accusative",
+    Vocative => "vocative",
+});
+names!(Number { Singular => "singular", Plural => "plural" });
+names!(Gender { Masculine => "masculine", Feminine => "feminine", Neuter => "neuter" });
+names!(Degree { Comparative => "comparative", Superlative => "superlative" });
+
+/// In the usual order of a parsing: "aorist active indicative, 3rd person
+/// singular", "perfect passive participle, genitive plural masculine",
+/// "noun, dative singular feminine", "adjective, nominative singular
+/// masculine, comparative", "conjunction". A verb isn't labeled as one,
+/// since its tense, voice and mood say so.
+impl fmt::Display for Morphology {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        use Morphology::*;
+        let inflected =
+            |f: &mut fmt::Formatter, label: &str, case, number, gender: Option<Gender>| {
+                write!(f, "{label}, {case} {number}")?;
+                match gender {
+                    Some(gender) => write!(f, " {gender}"),
+                    None => Ok(()),
+                }
+            };
+        match *self {
+            Verb { tense, voice, form } => match form {
+                VerbForm::Finite {
+                    mood,
+                    person,
+                    number,
+                } => {
+                    write!(f, "{tense} {voice} {mood}, {person} {number}")
+                }
+                VerbForm::Infinitive => write!(f, "{tense} {voice} infinitive"),
+                VerbForm::Participle {
+                    case,
+                    number,
+                    gender,
+                } => {
+                    write!(f, "{tense} {voice} participle, {case} {number} {gender}")
+                }
+            },
+            Noun {
+                case,
+                number,
+                gender,
+            } => inflected(f, "noun", case, number, Some(gender)),
+            Adjective {
+                case,
+                number,
+                gender,
+                degree,
+            } => {
+                inflected(f, "adjective", case, number, Some(gender))?;
+                match degree {
+                    Some(degree) => write!(f, ", {degree}"),
+                    None => Ok(()),
+                }
+            }
+            Article {
+                case,
+                number,
+                gender,
+            } => inflected(f, "article", case, number, Some(gender)),
+            Demonstrative {
+                case,
+                number,
+                gender,
+            } => inflected(f, "demonstrative pronoun", case, number, Some(gender)),
+            InterrogativeIndefinite {
+                case,
+                number,
+                gender,
+            } => inflected(
+                f,
+                "interrogative/indefinite pronoun",
+                case,
+                number,
+                Some(gender),
+            ),
+            Relative {
+                case,
+                number,
+                gender,
+            } => inflected(f, "relative pronoun", case, number, Some(gender)),
+            PersonalPronoun {
+                case,
+                number,
+                gender,
+            } => inflected(f, "personal pronoun", case, number, gender),
+            Adverb { degree: None } => f.write_str("adverb"),
+            Adverb {
+                degree: Some(degree),
+            } => write!(f, "adverb, {degree}"),
+            Conjunction => f.write_str("conjunction"),
+            Preposition => f.write_str("preposition"),
+            Particle => f.write_str("particle"),
+            Interjection => f.write_str("interjection"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -452,5 +588,47 @@ mod tests {
         assert!(parse("Z-", "--------").is_err());
         assert!(parse("N-", "----DS--").is_err());
         assert!(parse("C-", "----D---").is_err());
+    }
+
+    #[test]
+    fn displays() {
+        let shown = |pos, code| parse(pos, code).unwrap().to_string();
+        assert_eq!(
+            shown("V-", "3IAI-S--"),
+            "imperfect active indicative, 3rd person singular"
+        );
+        assert_eq!(
+            shown("V-", "2AAD-P--"),
+            "aorist active imperative, 2nd person plural"
+        );
+        assert_eq!(shown("V-", "-AMN----"), "aorist middle infinitive");
+        assert_eq!(
+            shown("V-", "-XPPGPM-"),
+            "perfect passive participle, genitive plural masculine"
+        );
+        assert_eq!(shown("N-", "----DSF-"), "noun, dative singular feminine");
+        assert_eq!(
+            shown("A-", "----NSMC"),
+            "adjective, nominative singular masculine, comparative"
+        );
+        assert_eq!(
+            shown("RA", "----NSM-"),
+            "article, nominative singular masculine"
+        );
+        assert_eq!(
+            shown("RP", "----AS--"),
+            "personal pronoun, accusative singular"
+        );
+        assert_eq!(
+            shown("RP", "----GSM-"),
+            "personal pronoun, genitive singular masculine"
+        );
+        assert_eq!(
+            shown("RI", "----NSN-"),
+            "interrogative/indefinite pronoun, nominative singular neuter"
+        );
+        assert_eq!(shown("D-", "--------"), "adverb");
+        assert_eq!(shown("D-", "-------C"), "adverb, comparative");
+        assert_eq!(shown("C-", "--------"), "conjunction");
     }
 }
