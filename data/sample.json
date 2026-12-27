@@ -1,0 +1,790 @@
+{
+  "glosses" : {
+    "a)/nqrwpos" : [
+      {
+        "glosses" : [
+          "man"
+        ],
+        "key" : "a)/nqrwpos",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=a%29%2Fnqrwpos"
+      }
+    ],
+    "a)rxh/" : [
+      {
+        "glosses" : [
+          "beginning, origin"
+        ],
+        "key" : "a)rxh/",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=a%29rxh%2F"
+      }
+    ],
+    "au)to/s" : [
+      {
+        "glosses" : [
+          "self"
+        ],
+        "key" : "au)to/s",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=au%29to%2Fs"
+      }
+    ],
+    "dia/" : [
+      {
+        "glosses" : [
+          "through",
+          "throughout"
+        ],
+        "key" : "dia/",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=dia%2F"
+      }
+    ],
+    "e)n" : [
+      {
+        "glosses" : [
+          "in, into",
+          "into, on, for"
+        ],
+        "key" : "e)n",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=e%29n"
+      }
+    ],
+    "ei(=s" : [
+      {
+        "glosses" : [
+          "sem"
+        ],
+        "key" : "ei(=s",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ei%28%3Ds"
+      }
+    ],
+    "ei)mi/" : [
+      {
+        "glosses" : [
+          "sum",
+          "to be"
+        ],
+        "key" : "ei)mi/1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ei%29mi%2F1"
+      }
+    ],
+    "fai/nw" : [
+      {
+        "glosses" : [
+          "A ren",
+          "bring to light, cause to appear",
+          "come to light, appear"
+        ],
+        "key" : "fai/nw",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=fai%2Fnw"
+      }
+    ],
+    "fw=s" : [
+      {
+        "glosses" : [
+          "light"
+        ],
+        "key" : "fw=s2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=fw%3Ds2"
+      }
+    ],
+    "gi/gnomai" : [
+      {
+        "glosses" : [
+          "come into a new state of being"
+        ],
+        "key" : "gi/gnomai",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=gi%2Fgnomai"
+      }
+    ],
+    "kai/" : [
+      {
+        "glosses" : [
+          "and",
+          "even, also, just"
+        ],
+        "key" : "kai/1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=kai%2F1"
+      },
+      {
+        "glosses" : [
+          "and now"
+        ],
+        "key" : "kai/2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=kai%2F2"
+      },
+      {
+        "glosses" : [
+          "and so"
+        ],
+        "key" : "kai/3",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=kai%2F3"
+      },
+      {
+        "glosses" : [
+          "and indeed, and further"
+        ],
+        "key" : "kai/4",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=kai%2F4"
+      }
+    ],
+    "katalamba/nw" : [
+      {
+        "glosses" : [
+          "seize, lay hold of"
+        ],
+        "key" : "katalamba/nw",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=katalamba%2Fnw"
+      }
+    ],
+    "lo/gos" : [
+      {
+        "glosses" : [
+          "computation, reckoning",
+          "relation, correspondence, proportion",
+          "explanation",
+          "debate",
+          "continuous statement, narrative",
+          "verbal expression",
+          "a particular utterance, saying",
+          "thing spoken of, subject-matter",
+          "expression, utterance, speech"
+        ],
+        "key" : "lo/gos",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=lo%2Fgos"
+      },
+      {
+        "glosses" : [
+          "computation, reckoning",
+          "relation, correspondence, proportion",
+          "explanation",
+          "debate",
+          "continuous statement, narrative",
+          "verbal expression",
+          "a particular utterance, saying",
+          "thing spoken of, subject-matter",
+          "expression, utterance, speech"
+        ],
+        "key" : "lo/gos2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=lo%2Fgos"
+      }
+    ],
+    "o(" : [
+      {
+        "glosses" : [
+          "the following",
+          "that",
+          "the",
+          "he who"
+        ],
+        "key" : "o(1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=o%281"
+      }
+    ],
+    "o(/s" : [
+      {
+        "glosses" : [
+          "yas, yā, yad",
+          "this, that",
+          "who, which"
+        ],
+        "key" : "o(/s1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=o%28%2Fs1"
+      },
+      {
+        "glosses" : [
+          "his, her",
+          "thy, thine",
+          "my, mine"
+        ],
+        "key" : "o(/s2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=o%28%2Fs2"
+      }
+    ],
+    "ou(=tos" : [
+      {
+        "glosses" : [
+          "this",
+          "u"
+        ],
+        "key" : "ou(=tos",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%28%3Dtos"
+      }
+    ],
+    "ou)" : [
+      {
+        "glosses" : [
+          "fact",
+          "not"
+        ],
+        "key" : "ou)1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%291"
+      },
+      {
+        "glosses" : [
+          "for not"
+        ],
+        "key" : "ou)2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%292"
+      },
+      {
+        "glosses" : [
+          "indeed"
+        ],
+        "key" : "ou)3",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%293"
+      },
+      {
+        "glosses" : [
+          "for surely not"
+        ],
+        "key" : "ou)4",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%294"
+      },
+      {
+        "glosses" : [
+          "no,—certainly not"
+        ],
+        "key" : "ou)5",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%295"
+      },
+      {
+        "glosses" : [
+          "for I don't suppose"
+        ],
+        "key" : "ou)6",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%296"
+      },
+      {
+        "glosses" : [
+
+        ],
+        "key" : "ou)7",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%297"
+      },
+      {
+        "glosses" : [
+          "certainly not, in sooth not"
+        ],
+        "key" : "ou)8",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%298"
+      },
+      {
+        "glosses" : [
+
+        ],
+        "key" : "ou)9",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%299"
+      },
+      {
+        "glosses" : [
+          "no truly"
+        ],
+        "key" : "ou)10",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2910"
+      },
+      {
+        "glosses" : [
+          "assuredly not"
+        ],
+        "key" : "ou)11",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2911"
+      },
+      {
+        "glosses" : [
+          "no truly, nay verily"
+        ],
+        "key" : "ou)12",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2912"
+      },
+      {
+        "glosses" : [
+          "on the contrary.. not"
+        ],
+        "key" : "ou)13",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2913"
+      },
+      {
+        "glosses" : [
+          "surely not, verily not"
+        ],
+        "key" : "ou)14",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2914"
+      },
+      {
+        "glosses" : [
+          "keep silent and say nothing"
+        ],
+        "key" : "ou)15",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2915"
+      },
+      {
+        "glosses" : [
+          "not however"
+        ],
+        "key" : "ou)16",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2916"
+      },
+      {
+        "glosses" : [
+          "nevertheless, notwithstanding, yet, still"
+        ],
+        "key" : "ou)17",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2917"
+      },
+      {
+        "glosses" : [
+          "never yet ai any time"
+        ],
+        "key" : "ou)18",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%2918"
+      }
+    ],
+    "ou)de/" : [
+      {
+        "glosses" : [
+          "but not",
+          "not even"
+        ],
+        "key" : "ou)de/1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%29de%2F1"
+      },
+      {
+        "glosses" : [
+          "and) in no wise"
+        ],
+        "key" : "ou)de/2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%29de%2F2"
+      },
+      {
+        "glosses" : [
+          "and not yet, not as yet"
+        ],
+        "key" : "ou)de/3",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=ou%29de%2F3"
+      }
+    ],
+    "pa=s" : [
+      {
+        "glosses" : [
+          "all",
+          "all, the whole",
+          "full",
+          "with"
+        ],
+        "key" : "pa=s1",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=pa%3Ds1"
+      },
+      {
+        "glosses" : [
+
+        ],
+        "key" : "pa=s2",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=pa%3Ds2"
+      },
+      {
+        "glosses" : [
+
+        ],
+        "key" : "pa=s3",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=pa%3Ds3"
+      }
+    ],
+    "pro/s" : [
+      {
+        "glosses" : [
+          "on the side of, in the direction of",
+          "hard by, near, at",
+          "besides, over and above"
+        ],
+        "key" : "pro/s",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=pro%2Fs"
+      }
+    ],
+    "qeo/s" : [
+      {
+        "glosses" : [
+          "God, the Deity"
+        ],
+        "key" : "qeo/s",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=qeo%2Fs"
+      }
+    ],
+    "skoti/a" : [
+      {
+        "glosses" : [
+          "darkness, gloom"
+        ],
+        "key" : "skoti/a",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=skoti%2Fa"
+      }
+    ],
+    "xwri/s" : [
+      {
+        "glosses" : [
+          "separately, apart"
+        ],
+        "key" : "xwri/s",
+        "see" : {
+          "key" : "xwri/zw",
+          "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=xwri%2Fzw"
+        },
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=xwri%2Fs"
+      }
+    ],
+    "zwh/" : [
+      {
+        "glosses" : [
+          "living"
+        ],
+        "key" : "zwh/",
+        "url" : "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=zwh%2F"
+      }
+    ]
+  },
+  "text" : [
+    {
+      "chapters" : [
+        {
+          "number" : 1,
+          "verses" : [
+            {
+              "number" : 1,
+              "translation" : "In the beginning was the Logos, and the Logos was with God, and God was the Logos.",
+              "words" : [
+                {
+                  "lemma" : "e)n",
+                  "morphology" : "preposition",
+                  "text" : "Ἐν"
+                },
+                {
+                  "lemma" : "a)rxh/",
+                  "morphology" : "noun, dative singular feminine",
+                  "text" : "ἀρχῇ"
+                },
+                {
+                  "lemma" : "ei)mi/",
+                  "morphology" : "imperfect active indicative, 3rd person singular",
+                  "text" : "ἦν"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular masculine",
+                  "text" : "ὁ"
+                },
+                {
+                  "lemma" : "lo/gos",
+                  "morphology" : "noun, nominative singular masculine",
+                  "text" : "λόγος,"
+                },
+                {
+                  "lemma" : "kai/",
+                  "morphology" : "conjunction",
+                  "text" : "καὶ"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular masculine",
+                  "text" : "ὁ"
+                },
+                {
+                  "lemma" : "lo/gos",
+                  "morphology" : "noun, nominative singular masculine",
+                  "text" : "λόγος"
+                },
+                {
+                  "lemma" : "ei)mi/",
+                  "morphology" : "imperfect active indicative, 3rd person singular",
+                  "text" : "ἦν"
+                },
+                {
+                  "lemma" : "pro/s",
+                  "morphology" : "preposition",
+                  "text" : "πρὸς"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, accusative singular masculine",
+                  "text" : "τὸν"
+                },
+                {
+                  "lemma" : "qeo/s",
+                  "morphology" : "noun, accusative singular masculine",
+                  "text" : "θεόν,"
+                },
+                {
+                  "lemma" : "kai/",
+                  "morphology" : "conjunction",
+                  "text" : "καὶ"
+                },
+                {
+                  "lemma" : "qeo/s",
+                  "morphology" : "noun, nominative singular masculine",
+                  "text" : "θεὸς"
+                },
+                {
+                  "lemma" : "ei)mi/",
+                  "morphology" : "imperfect active indicative, 3rd person singular",
+                  "text" : "ἦν"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular masculine",
+                  "text" : "ὁ"
+                },
+                {
+                  "lemma" : "lo/gos",
+                  "morphology" : "noun, nominative singular masculine",
+                  "text" : "λόγος."
+                }
+              ]
+            },
+            {
+              "number" : 2,
+              "translation" : "This was in the beginning with God.",
+              "words" : [
+                {
+                  "lemma" : "ou(=tos",
+                  "morphology" : "demonstrative pronoun, nominative singular masculine",
+                  "text" : "οὗτος"
+                },
+                {
+                  "lemma" : "ei)mi/",
+                  "morphology" : "imperfect active indicative, 3rd person singular",
+                  "text" : "ἦν"
+                },
+                {
+                  "lemma" : "e)n",
+                  "morphology" : "preposition",
+                  "text" : "ἐν"
+                },
+                {
+                  "lemma" : "a)rxh/",
+                  "morphology" : "noun, dative singular feminine",
+                  "text" : "ἀρχῇ"
+                },
+                {
+                  "lemma" : "pro/s",
+                  "morphology" : "preposition",
+                  "text" : "πρὸς"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, accusative singular masculine",
+                  "text" : "τὸν"
+                },
+                {
+                  "lemma" : "qeo/s",
+                  "morphology" : "noun, accusative singular masculine",
+                  "text" : "θεόν."
+                }
+              ]
+            },
+            {
+              "number" : 3,
+              "translation" : "Through him all things were made, and apart from him nothing was made that was made",
+              "words" : [
+                {
+                  "lemma" : "pa=s",
+                  "morphology" : "adjective, nominative plural neuter",
+                  "text" : "πάντα"
+                },
+                {
+                  "lemma" : "dia/",
+                  "morphology" : "preposition",
+                  "text" : "δι’"
+                },
+                {
+                  "lemma" : "au)to/s",
+                  "morphology" : "personal pronoun, genitive singular masculine",
+                  "text" : "αὐτοῦ"
+                },
+                {
+                  "lemma" : "gi/gnomai",
+                  "morphology" : "aorist middle indicative, 3rd person singular",
+                  "text" : "ἐγένετο,"
+                },
+                {
+                  "lemma" : "kai/",
+                  "morphology" : "conjunction",
+                  "text" : "καὶ"
+                },
+                {
+                  "lemma" : "xwri/s",
+                  "morphology" : "preposition",
+                  "text" : "χωρὶς"
+                },
+                {
+                  "lemma" : "au)to/s",
+                  "morphology" : "personal pronoun, genitive singular masculine",
+                  "text" : "αὐτοῦ"
+                },
+                {
+                  "lemma" : "gi/gnomai",
+                  "morphology" : "aorist middle indicative, 3rd person singular",
+                  "text" : "ἐγένετο"
+                },
+                {
+                  "lemma" : "ou)de/",
+                  "morphology" : "adverb",
+                  "text" : "οὐδὲ"
+                },
+                {
+                  "lemma" : "ei(=s",
+                  "morphology" : "adjective, nominative singular neuter",
+                  "text" : "ἕν."
+                },
+                {
+                  "lemma" : "o(/s",
+                  "morphology" : "relative pronoun, nominative singular neuter",
+                  "text" : "ὃ"
+                },
+                {
+                  "lemma" : "gi/gnomai",
+                  "morphology" : "perfect active indicative, 3rd person singular",
+                  "text" : "γέγονεν"
+                }
+              ]
+            },
+            {
+              "number" : 4,
+              "translation" : "In him was life, and the life was the light of men.",
+              "words" : [
+                {
+                  "lemma" : "e)n",
+                  "morphology" : "preposition",
+                  "text" : "ἐν"
+                },
+                {
+                  "lemma" : "au)to/s",
+                  "morphology" : "personal pronoun, dative singular masculine",
+                  "text" : "αὐτῷ"
+                },
+                {
+                  "lemma" : "zwh/",
+                  "morphology" : "noun, nominative singular feminine",
+                  "text" : "ζωὴ"
+                },
+                {
+                  "lemma" : "ei)mi/",
+                  "morphology" : "imperfect active indicative, 3rd person singular",
+                  "text" : "ἦν,"
+                },
+                {
+                  "lemma" : "kai/",
+                  "morphology" : "conjunction",
+                  "text" : "καὶ"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular feminine",
+                  "text" : "ἡ"
+                },
+                {
+                  "lemma" : "zwh/",
+                  "morphology" : "noun, nominative singular feminine",
+                  "text" : "ζωὴ"
+                },
+                {
+                  "lemma" : "ei)mi/",
+                  "morphology" : "imperfect active indicative, 3rd person singular",
+                  "text" : "ἦν"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular neuter",
+                  "text" : "τὸ"
+                },
+                {
+                  "lemma" : "fw=s",
+                  "morphology" : "noun, nominative singular neuter",
+                  "text" : "φῶς"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, genitive plural masculine",
+                  "text" : "τῶν"
+                },
+                {
+                  "lemma" : "a)/nqrwpos",
+                  "morphology" : "noun, genitive plural masculine",
+                  "text" : "ἀνθρώπων·"
+                }
+              ]
+            },
+            {
+              "number" : 5,
+              "translation" : "And the light shines in the darkness, and the darkness held it not",
+              "words" : [
+                {
+                  "lemma" : "kai/",
+                  "morphology" : "conjunction",
+                  "text" : "καὶ"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular neuter",
+                  "text" : "τὸ"
+                },
+                {
+                  "lemma" : "fw=s",
+                  "morphology" : "noun, nominative singular neuter",
+                  "text" : "φῶς"
+                },
+                {
+                  "lemma" : "e)n",
+                  "morphology" : "preposition",
+                  "text" : "ἐν"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, dative singular feminine",
+                  "text" : "τῇ"
+                },
+                {
+                  "lemma" : "skoti/a",
+                  "morphology" : "noun, dative singular feminine",
+                  "text" : "σκοτίᾳ"
+                },
+                {
+                  "lemma" : "fai/nw",
+                  "morphology" : "present active indicative, 3rd person singular",
+                  "text" : "φαίνει,"
+                },
+                {
+                  "lemma" : "kai/",
+                  "morphology" : "conjunction",
+                  "text" : "καὶ"
+                },
+                {
+                  "lemma" : "o(",
+                  "morphology" : "article, nominative singular feminine",
+                  "text" : "ἡ"
+                },
+                {
+                  "lemma" : "skoti/a",
+                  "morphology" : "noun, nominative singular feminine",
+                  "text" : "σκοτία"
+                },
+                {
+                  "lemma" : "au)to/s",
+                  "morphology" : "personal pronoun, accusative singular neuter",
+                  "text" : "αὐτὸ"
+                },
+                {
+                  "lemma" : "ou)",
+                  "morphology" : "adverb",
+                  "text" : "οὐ"
+                },
+                {
+                  "lemma" : "katalamba/nw",
+                  "morphology" : "aorist active indicative, 3rd person singular",
+                  "text" : "κατέλαβεν."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "name" : "John"
+    }
+  ]
+}
