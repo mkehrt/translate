@@ -137,7 +137,6 @@ struct EntryDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(entry.key).font(.system(.body, design: .monospaced))
             if entry.glosses.isEmpty {
                 Text("No glosses").foregroundColor(.secondary)
             } else {
@@ -149,7 +148,7 @@ struct EntryDetails: View {
             HStack(spacing: 12) {
                 link("LSJ entry", entry.url)
                 if let see = entry.see {
-                    link("Glosses from \(see.key)", see.url)
+                    link("Cross-referenced entry", see.url)
                 }
             }
             .font(.callout)
