@@ -1,12 +1,38 @@
 import AppKit
 import Foundation
 
+/// A chapter's position in the document.
+struct ChapterRef: Hashable {
+    var book: Int
+    var chapter: Int
+}
+
 @MainActor
 final class Store: ObservableObject {
-    @Published var book: Book?
-    @Published var chapterIndex = 0
+    @Published var document: Document?
+    /// Index into `chapters`.
+    @Published var position = 0
     @Published var errorMessage: String?
     private(set) var fileURL: URL?
+
+    /// Every chapter of every book, in order, for navigation.
+    private(set) var chapters: [ChapterRef] = []
+
+    /// A save waiting for typing to pause. The whole file is rewritten on
+    /// save, which for the full NT is tens of megabytes.
+    private var pendingSave: Task<Void, Never>?
+
+    init() {
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.flushSave() }
+        }
+    }
+
+    var current: ChapterRef? {
+        chapters.indices.contains(position) ? chapters[position] : nil
+    }
 
     func openWithDialog() {
         let panel = NSOpenPanel()
@@ -19,30 +45,55 @@ final class Store: ObservableObject {
     }
 
     func load(_ url: URL) {
+        flushSave()
         do {
             let data = try Data(contentsOf: url)
-            book = try JSONDecoder().decode(Book.self, from: data)
+            let document = try JSONDecoder().decode(Document.self, from: data)
+            chapters = document.text.indices.flatMap { b in
+                document.text[b].chapters.indices.map { ChapterRef(book: b, chapter: $0) }
+            }
+            self.document = document
             fileURL = url
-            chapterIndex = 0
+            position = 0
             errorMessage = nil
         } catch {
             errorMessage = "Could not open \(url.lastPathComponent): \(error)"
         }
     }
 
+    /// The current translation of a verse of the current chapter.
+    func translation(verse: Int) -> String {
+        guard let ref = current, let document,
+              document.text[ref.book].chapters[ref.chapter].verses.indices.contains(verse) else { return "" }
+        return document.text[ref.book].chapters[ref.chapter].verses[verse].translation ?? ""
+    }
+
     func setTranslation(_ text: String, verse: Int) {
-        guard book != nil, book!.chapters.indices.contains(chapterIndex),
-              book!.chapters[chapterIndex].verses.indices.contains(verse) else { return }
-        book!.chapters[chapterIndex].verses[verse].translation = text
+        guard let ref = current, document != nil,
+              document!.text[ref.book].chapters[ref.chapter].verses.indices.contains(verse) else { return }
+        document!.text[ref.book].chapters[ref.chapter].verses[verse].translation = text
+        pendingSave?.cancel()
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            self?.flushSave()
+        }
+    }
+
+    /// Saves now if a save is pending.
+    func flushSave() {
+        guard let task = pendingSave else { return }
+        task.cancel()
+        pendingSave = nil
         save()
     }
 
     private func save() {
-        guard let book, let fileURL else { return }
+        guard let document, let fileURL else { return }
         do {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-            try encoder.encode(book).write(to: fileURL, options: .atomic)
+            try encoder.encode(document).write(to: fileURL, options: .atomic)
             errorMessage = nil
         } catch {
             errorMessage = "Could not save: \(error)"
