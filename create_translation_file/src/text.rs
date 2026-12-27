@@ -5,32 +5,40 @@
 //! the source, then the LSJ key the lemma matched. [`Book::map_lemmas`]
 //! builds the next stage's book from the last.
 
+use serde::{Serialize, Serializer};
+
 use crate::morphology::Morphology;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Book<L> {
     pub name: String,
     pub chapters: Vec<Chapter<L>>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Chapter<L> {
     pub number: u64,
     pub verses: Vec<Verse<L>>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Verse<L> {
     pub number: u64,
     pub words: Vec<Word<L>>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Word<L> {
     /// The word as printed, with any punctuation attached.
     pub text: String,
     pub lemma: L,
+    /// Serialized as its readable parsing.
+    #[serde(serialize_with = "display")]
     pub morphology: Morphology,
+}
+
+fn display<S: Serializer>(morphology: &Morphology, s: S) -> Result<S::Ok, S::Error> {
+    s.collect_str(morphology)
 }
 
 impl<L> Book<L> {
@@ -102,5 +110,18 @@ mod tests {
             .map(|w| (w.text.as_str(), w.lemma))
             .collect();
         assert_eq!(words, [("καὶ", 4), ("δέ,", 3)]);
+    }
+
+    #[test]
+    fn serializes_words() {
+        let word = Word {
+            text: "ἦν".to_string(),
+            lemma: Some("ei)mi/".to_string()),
+            morphology: crate::morphology::parse("V-", "3IAI-S--").unwrap(),
+        };
+        assert_eq!(
+            serde_json::to_string(&word).unwrap(),
+            r#"{"text":"ἦν","lemma":"ei)mi/","morphology":"imperfect active indicative, 3rd person singular"}"#
+        );
     }
 }
