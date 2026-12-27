@@ -1,14 +1,5 @@
-//! Write the distinct lemmas of MorphGNT files as a JSON list of Perseus Beta Code.
+//! Converting Unicode Greek to Perseus Beta Code, as used in the LSJ keys.
 //!
-//! Reads MorphGNT SBLGNT files (<https://github.com/morphgnt/sblgnt>), takes the
-//! lemma column (the 7th, space-separated), converts each lemma from Unicode
-//! Greek to Perseus-style Beta Code as used in the LSJ entry keys, and prints
-//! the distinct results as a JSON list, in order of first appearance. Each
-//! element is itself a list: the alternate forms of one lemma, usually just
-//! one. The output is meant for `extract_lsj_entries --keys`, which counts a
-//! lemma as found if any of its forms is an LSJ key.
-//!
-//! Conversion, matching the LSJ keys:
 //!   - lowercase Latin letters for Greek letters (θ=q, ξ=c, χ=x, ψ=y, ω=w,
 //!     η=h, φ=f); both sigmas are "s".
 //!   - a capital is "*" followed by its diacritics and then the letter:
@@ -17,20 +8,13 @@
 //!     diaeresis +, iota subscript |. So ᾧ -> w(=| and ἀΐδιος -> a)i/+dios.
 //!
 //! A lemma with an optional movable ending in parentheses, such as οὕτω(ς) or
-//! ἔξεστι(ν), gives both forms, short one first: ["ou(/tw", "ou(/tws"]. LSJ
+//! ἔξεστι(ν), has two forms, short one first: ["ou(/tw", "ou(/tws"]. LSJ
 //! uses one of them as the key, but which one varies (ou(/tws, e)/cesti).
-
-use std::collections::HashSet;
-use std::fs::File;
-use std::io::{self, BufRead, BufReader, Write};
-use std::process::ExitCode;
 
 use unicode_normalization::UnicodeNormalization;
 
-const USAGE: &str = "usage: extract_morphgnt_lemmata FILE [FILE ...] > lemmas.json
-   e.g. extract_morphgnt_lemmata data/sblgnt/64-Jn-morphgnt.txt > john_lemmas.json";
-
 /// Beta Code for a lowercase Greek letter.
+#[rustfmt::skip]
 fn letter(c: char) -> Option<char> {
     Some(match c {
         'α' => 'a', 'β' => 'b', 'γ' => 'g', 'δ' => 'd', 'ε' => 'e', 'ζ' => 'z',
@@ -80,7 +64,7 @@ impl Letter {
 }
 
 /// Convert one Unicode Greek word to Perseus Beta Code.
-fn to_beta(word: &str) -> Result<String, String> {
+pub fn to_beta(word: &str) -> Result<String, String> {
     let mut out = String::new();
     let mut current: Option<Letter> = None;
     for ch in word.nfd() {
@@ -96,11 +80,20 @@ fn to_beta(word: &str) -> Result<String, String> {
             (Some(l), None) => letter(l),
             _ => None,
         }
-        .ok_or_else(|| format!("unexpected character {ch:?} (U+{:04X}) in {word:?}", ch as u32))?;
+        .ok_or_else(|| {
+            format!(
+                "unexpected character {ch:?} (U+{:04X}) in {word:?}",
+                ch as u32
+            )
+        })?;
         if let Some(l) = current.take() {
             l.write_to(&mut out);
         }
-        current = Some(Letter { beta, capital: !ch.is_lowercase(), marks: Vec::new() });
+        current = Some(Letter {
+            beta,
+            capital: !ch.is_lowercase(),
+            marks: Vec::new(),
+        });
     }
     if let Some(l) = current {
         l.write_to(&mut out);
@@ -109,77 +102,25 @@ fn to_beta(word: &str) -> Result<String, String> {
 }
 
 /// οὕτω(ς) -> [οὕτω, οὕτως]; a lemma without parentheses -> [lemma].
-fn expand_optional(lemma: &str) -> Vec<String> {
+pub fn expand_optional(lemma: &str) -> Vec<String> {
     if let Some((before, rest)) = lemma.split_once('(')
         && let Some((optional, after)) = rest.split_once(')')
         && !before.contains(')')
         && !optional.contains('(')
         && !after.contains(['(', ')'])
     {
-        return vec![format!("{before}{after}"), format!("{before}{optional}{after}")];
+        return vec![
+            format!("{before}{after}"),
+            format!("{before}{optional}{after}"),
+        ];
     }
     vec![lemma.to_string()]
 }
 
-fn run(paths: &[String]) -> Result<Vec<Vec<String>>, String> {
-    let mut seen = HashSet::new();
-    let mut lemmas = Vec::new();
-    for path in paths {
-        let file = File::open(path).map_err(|e| format!("{path}: {e}"))?;
-        for (i, line) in BufReader::new(file).lines().enumerate() {
-            let line = line.map_err(|e| format!("{path}: {e}"))?;
-            let cols: Vec<&str> = line.split_whitespace().collect();
-            if cols.is_empty() {
-                continue;
-            }
-            if cols.len() != 7 {
-                return Err(format!("{path}:{}: expected 7 columns, got {}", i + 1, cols.len()));
-            }
-            let forms = expand_optional(cols[6])
-                .iter()
-                .map(|lemma| to_beta(lemma).map_err(|e| format!("{path}:{}: {e}", i + 1)))
-                .collect::<Result<Vec<_>, _>>()?;
-            if seen.insert(forms.clone()) {
-                lemmas.push(forms);
-            }
-        }
-    }
-    Ok(lemmas)
-}
-
-/// Writes the lemmas as a JSON list, one lemma per line.
-fn write_lemmas(out: &mut impl Write, lemmas: &[Vec<String>]) -> io::Result<()> {
-    writeln!(out, "[")?;
-    for (i, forms) in lemmas.iter().enumerate() {
-        let sep = if i + 1 < lemmas.len() { "," } else { "" };
-        writeln!(out, "  {}{sep}", serde_json::to_string(forms)?)?;
-    }
-    writeln!(out, "]")
-}
-
-fn main() -> ExitCode {
-    let paths: Vec<String> = std::env::args().skip(1).collect();
-    if paths.is_empty() || paths.iter().any(|p| p == "-h" || p == "--help") {
-        eprintln!("{USAGE}");
-        return ExitCode::from(2);
-    }
-    let lemmas = match run(&paths) {
-        Ok(lemmas) => lemmas,
-        Err(e) => {
-            eprintln!("extract_morphgnt_lemmata: {e}");
-            return ExitCode::FAILURE;
-        }
-    };
-    let mut out = io::stdout().lock();
-    let result = write_lemmas(&mut out, &lemmas);
-    match result {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
-        Err(e) => {
-            eprintln!("extract_morphgnt_lemmata: {e}");
-            ExitCode::FAILURE
-        }
-    }
+/// The Beta Code forms of a Unicode lemma: one, or two for a lemma with a
+/// movable ending in parentheses.
+pub fn lemma_forms(lemma: &str) -> Result<Vec<String>, String> {
+    expand_optional(lemma).iter().map(|l| to_beta(l)).collect()
 }
 
 #[cfg(test)]
@@ -199,5 +140,6 @@ mod tests {
     fn expands() {
         assert_eq!(expand_optional("οὕτω(ς)"), ["οὕτω", "οὕτως"]);
         assert_eq!(expand_optional("λόγος"), ["λόγος"]);
+        assert_eq!(lemma_forms("οὕτω(ς)").unwrap(), ["ou(/tw", "ou(/tws"]);
     }
 }

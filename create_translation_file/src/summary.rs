@@ -30,7 +30,7 @@ use serde::Serialize;
 
 use crate::entry::{Entry, Node, Sense};
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Summary {
     pub key: String,
     /// The entry's page on the Perseus website. Not checked: Perseus lacks
@@ -45,7 +45,7 @@ pub struct Summary {
     pub see: Option<See>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct See {
     pub key: String,
     pub url: String,
@@ -79,7 +79,9 @@ pub fn cross_reference(entry: &Entry) -> Option<&str> {
 
 fn leading_reference(nodes: &[Node]) -> Option<&str> {
     let first = nodes.iter().find(|n| match n {
-        Node::Text(t) => !t.trim_matches(|c: char| c.is_whitespace() || ".,;:()".contains(c)).is_empty(),
+        Node::Text(t) => !t
+            .trim_matches(|c: char| c.is_whitespace() || ".,;:()".contains(c))
+            .is_empty(),
         _ => true,
     })?;
     let Node::Xr(xr) = first else { return None };
@@ -143,7 +145,8 @@ pub fn summarize(entry: &Entry) -> Summary {
 
 /// The Perseus Hopper page for the LSJ entry with this key.
 pub fn perseus_url(key: &str) -> String {
-    const PREFIX: &str = "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=";
+    const PREFIX: &str =
+        "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=";
     let mut url = String::from(PREFIX);
     for b in key.bytes() {
         if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
@@ -316,7 +319,8 @@ mod tests {
 
     #[test]
     fn builds_urls() {
-        let prefix = "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=";
+        let prefix =
+            "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=";
         assert_eq!(perseus_url("lo/gos"), format!("{prefix}lo%2Fgos"));
         assert_eq!(perseus_url("*)ihsou=s"), format!("{prefix}%2A%29ihsou%3Ds"));
         assert_eq!(perseus_url("ei)mi/1"), format!("{prefix}ei%29mi%2F1"));

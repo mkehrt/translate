@@ -3,18 +3,11 @@
 version = 4
 
 [[package]]
-name = "extract_lsj_entries"
+name = "create_translation_file"
 version = "0.1.0"
 dependencies = [
  "quick-xml",
  "serde",
- "serde_json",
-]
-
-[[package]]
-name = "extract_morphgnt_lemmata"
-version = "0.1.0"
-dependencies = [
  "serde_json",
  "unicode-normalization",
 ]
